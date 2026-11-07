@@ -33,7 +33,7 @@ Sem uma gestão autónoma das configurações, a equipa precisa de recorrer aos 
 
 **Incluído na versão 1.1.0:** criação, listagem, consulta, edição, eliminação de configurações inactivas e activação de uma configuração; nome interno identificador, nome público do website, descrição e logótipo.
 
-**Fora do âmbito:** histórico detalhado de edições, restauro de versões anteriores, agendamento de activação, fluxo de aprovação, pré-visualização avançada e edição da estrutura das páginas. Estes pontos podem ser avaliados posteriormente.
+**Fora do âmbito:** histórico detalhado de edições, restauro de versões anteriores, agendamento de activação, fluxo de aprovação, pré-visualização avançada e edição da estrutura das páginas.
 
 **Premissa funcional:** ao editar uma configuração activa, as alterações aprovadas pela validação passam a ser utilizadas pelo website após guardar. Não existe uma etapa separada de publicação nesta versão.
 
