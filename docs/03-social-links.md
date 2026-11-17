@@ -60,7 +60,7 @@ quando necessário e posteriormente poder actualizar também.
 
 
 ## Manipulação dos dados
-- CRUD (criar, ler, actualizar, excluir) horários de trabalho
+- CRUD (criar, ler, actualizar, excluir)
 ---
 
 # Requisitos Funcionais

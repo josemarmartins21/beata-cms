@@ -71,6 +71,8 @@ Como gerente, quero activar ou desactivar uma página para decidir quais as pág
 ---
 
 # Funcionalidades
+- Editar titúlo
+- Alterar visibilidade
 
 ## Manipulação dos dados
 
