@@ -4,6 +4,7 @@ namespace Database\Factories;
 
 use App\Models\Page;
 use App\Models\PageSection;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -18,6 +19,7 @@ class PageSectionFactory extends Factory
      */
     public function definition(): array
     {
+        $user = User::all()->random(); 
         return [
             'page_id' => Page::factory(),
             'title' => fake()->sentence(3),
@@ -30,6 +32,7 @@ class PageSectionFactory extends Factory
             'image_path' => null,
             'is_visible' => true,
             'sort_order' => fake()->numberBetween(1, 5),
+            'created_by' => $user ? $user->id : null,
         ];
     }
 }

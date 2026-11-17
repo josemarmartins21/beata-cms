@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\Page;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -17,10 +18,13 @@ class PageFactory extends Factory
      */
     public function definition(): array
     {
+        $user = User::all()->random();
+        
         return [
             'title' => fake()->sentence(3),
             'slug' => fake()->unique()->slug(),
             'status' => true,
+            'created_by' => $user ? $user->id : null,
         ];
     }
 }

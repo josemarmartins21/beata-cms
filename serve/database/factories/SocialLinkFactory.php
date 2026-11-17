@@ -4,6 +4,7 @@ namespace Database\Factories;
 
 use App\Models\SocialLink;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use OverflowException;
 
 /**
  * @extends Factory<SocialLink>
@@ -17,10 +18,8 @@ class SocialLinkFactory extends Factory
      */
     public function definition(): array
     {
-        return [
-            'platform' => fake()->unique()->randomElement(['Instagram', 'Facebook', 'TikTok']),
-                'url' => fake()->url(),
-                'is_active' => true,
-        ];
+
+        return [];
+  
     }
 }
