@@ -20,6 +20,8 @@ return new class extends Migration
             $table->string('image_path')->nullable();
             $table->boolean('is_visible')->default(true);
             $table->unsignedSmallInteger('sort_order')->default(0);
+            $table->foreignUuid('created_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->foreignUuid('updated_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamps();
         });
     }

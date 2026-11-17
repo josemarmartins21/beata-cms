@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\BusinessHour;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -17,11 +18,14 @@ class BusinessHourFactory extends Factory
      */
     public function definition(): array
     {
+        $user = User::all()->random();
+
         return [
             'day_of_week' => fake()->numberBetween(1, 7),
             'opens_at' => fake()->time('H:i:s'),
             'closes_at' => fake()->time('H:i:s'),
             'is_closed' => false,
+            'created_by' => $user ? $user->id : null,
         ];
     }
 }

@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\User;
 use App\Models\WebsiteSetting;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -17,6 +18,7 @@ class WebsiteSettingFactory extends Factory
      */
     public function definition(): array
     {
+        $user = User::all()->random();
         return [
             'name' => fake()->company(),
             'description' => fake()->paragraph(),
@@ -29,6 +31,7 @@ class WebsiteSettingFactory extends Factory
             'longitude' => fake()->longitude(),
             'currency' => 'AOA',
             'is_active' => true,
+            'created_by' => $user ? $user->id : null,
         ];
     }
 }
