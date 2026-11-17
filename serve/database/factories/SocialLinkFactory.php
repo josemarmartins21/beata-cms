@@ -18,7 +18,9 @@ class SocialLinkFactory extends Factory
     public function definition(): array
     {
         return [
-            //
+            'platform' => fake()->unique()->randomElement(['Instagram', 'Facebook', 'TikTok']),
+                'url' => fake()->url(),
+                'is_active' => true,
         ];
     }
 }

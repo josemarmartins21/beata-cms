@@ -2,13 +2,12 @@
 
 namespace App\Services;
 
-class PageService
+use PageInterface;
+
+class PageService implements PageInterface
 {
-    /**
-     * Create a new class instance.
-     */
-    public function __construct()
+    public function index(): Collection
     {
-        //
+        // Implement the logic to retrieve all pages
     }
 }

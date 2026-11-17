@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\SocialLink;
 use Illuminate\Database\Seeder;
 
 class SocialLinkSeeder extends Seeder
@@ -11,6 +12,8 @@ class SocialLinkSeeder extends Seeder
      */
     public function run(): void
     {
-        //
+        SocialLink::factory()
+        ->count(5)
+        ->create();
     }
 }

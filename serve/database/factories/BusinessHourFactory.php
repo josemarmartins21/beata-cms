@@ -18,7 +18,10 @@ class BusinessHourFactory extends Factory
     public function definition(): array
     {
         return [
-            //
+            'day_of_week' => fake()->numberBetween(1, 7),
+            'opens_at' => fake()->time('H:i:s'),
+            'closes_at' => fake()->time('H:i:s'),
+            'is_closed' => false,
         ];
     }
 }

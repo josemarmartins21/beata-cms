@@ -18,7 +18,17 @@ class WebsiteSettingFactory extends Factory
     public function definition(): array
     {
         return [
-            //
+            'name' => fake()->company(),
+            'description' => fake()->paragraph(),
+            'logo_path' => null,
+            'phone' => fake()->numerify('+244 9## ### ###'),
+            'email' => fake()->companyEmail(),
+            'address' => fake()->address(),
+            'plus_code' => null,
+            'latitude' => fake()->latitude(),
+            'longitude' => fake()->longitude(),
+            'currency' => 'AOA',
+            'is_active' => true,
         ];
     }
 }

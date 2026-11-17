@@ -12,7 +12,12 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('social_links', function (Blueprint $table) {
-            $table->id();
+            $table->uuid('id')->primary();
+            $table->string('platform', 50)->unique();
+            $table->string('url');
+            $table->boolean('is_active')->default(true);
+            $table->foreignUuid('created_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->foreignUuid('updated_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamps();
         });
     }

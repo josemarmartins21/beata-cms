@@ -12,7 +12,14 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('page_sections', function (Blueprint $table) {
-            $table->id();
+            $table->uuid('id')->primary();
+            $table->foreignUuid('page_id')->constrained();
+            $table->string('title', 150)->nullable();
+            $table->string('type', 40);
+            $table->json('content')->nullable();
+            $table->string('image_path')->nullable();
+            $table->boolean('is_visible')->default(true);
+            $table->unsignedSmallInteger('sort_order')->default(0);
             $table->timestamps();
         });
     }
