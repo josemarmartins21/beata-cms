@@ -12,7 +12,20 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('website_settings', function (Blueprint $table) {
-            $table->id();
+            $table->uuid('id')->primary();
+            $table->string('name', 100);
+            $table->text('description')->nullable();
+            $table->string('logo_path')->nullable();
+            $table->string('phone', 25);
+            $table->string('email', 150)->nullable();
+            $table->string('address');
+            $table->string('plus_code', 30)->nullable();
+            $table->decimal('latitude', 10, 7)->nullable();
+            $table->decimal('longitude', 10, 7)->nullable();
+            $table->char('currency', 3)->default('AOA');
+            $table->boolean('is_active')->default(true);
+            $table->foreignUuid('created_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->foreignUuid('updated_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamps();
         });
     }

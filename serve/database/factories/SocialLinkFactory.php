@@ -4,6 +4,7 @@ namespace Database\Factories;
 
 use App\Models\SocialLink;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use OverflowException;
 
 /**
  * @extends Factory<SocialLink>
@@ -17,8 +18,8 @@ class SocialLinkFactory extends Factory
      */
     public function definition(): array
     {
-        return [
-            //
-        ];
+
+        return [];
+  
     }
 }

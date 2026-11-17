@@ -12,7 +12,13 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('business_hours', function (Blueprint $table) {
-            $table->id();
+            $table->uuid('id')->primary();
+            $table->unsignedTinyInteger('day_of_week');
+            $table->time('opens_at')->nullable();
+            $table->time('closes_at')->nullable();
+            $table->boolean('is_closed')->default(false);
+            $table->foreignUuid('created_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->foreignUuid('updated_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamps();
         });
     }
