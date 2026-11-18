@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use Database\Factories\BusinessHourFactory;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -18,12 +17,12 @@ class BusinessHour extends Model
         'day_of_week',
         'opens_at',
         'closes_at',
-        'is_closed',
     ];
 
     protected $casts = [
         'day_of_week' => 'integer',
-        'is_closed' => 'boolean',
+        'opens_at' => 'datetime:H:i',
+        'closes_at' => 'datetime:H:i',
     ];
 
     protected static function booted(): void

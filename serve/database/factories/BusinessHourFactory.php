@@ -21,10 +21,9 @@ class BusinessHourFactory extends Factory
         $user = User::all()->random();
 
         return [
-            'day_of_week' => fake()->numberBetween(1, 7),
+            'day_of_week' => fake()->unique()->numberBetween(1, 7),
             'opens_at' => fake()->time('H:i:s'),
             'closes_at' => fake()->time('H:i:s'),
-            'is_closed' => false,
             'created_by' => $user ? $user->id : null,
         ];
     }

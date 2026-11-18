@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateBusinessHourRequest extends FormRequest
 {
@@ -12,7 +13,7 @@ class UpdateBusinessHourRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return false;
+        return true;
     }
 
     /**
@@ -22,8 +23,32 @@ class UpdateBusinessHourRequest extends FormRequest
      */
     public function rules(): array
     {
+        $businessHour = $this->route('business_hour');
+
         return [
-            //
+            'day_of_week' => [
+                'sometimes',
+                'required',
+                'integer',
+                'between:1,7',
+                Rule::unique('business_hours', 'day_of_week')
+                    ->ignore($businessHour?->id),
+            ],
+
+            'opens_at' => [
+                'sometimes',
+                'nullable',
+                'required_with:closes_at',
+                'date_format:H:i',
+            ],
+
+            'closes_at' => [
+                'sometimes',
+                'nullable',
+                'required_with:opens_at',
+                'date_format:H:i',
+                'after:opens_at',
+            ],
         ];
     }
 }

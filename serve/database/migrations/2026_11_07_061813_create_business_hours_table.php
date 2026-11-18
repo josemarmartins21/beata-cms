@@ -13,10 +13,9 @@ return new class extends Migration
     {
         Schema::create('business_hours', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->unsignedTinyInteger('day_of_week');
+            $table->unsignedTinyInteger('day_of_week')->unique();
             $table->time('opens_at')->nullable();
             $table->time('closes_at')->nullable();
-            $table->boolean('is_closed')->default(false);
             $table->foreignUuid('created_by')->nullable()->constrained('users')->nullOnDelete();
             $table->foreignUuid('updated_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamps();

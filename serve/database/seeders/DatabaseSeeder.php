@@ -17,7 +17,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             UserSeeder::class,
             PageSeeder::class,
-            BusinessHourSeeder::class, 
+            //BusinessHourSeeder::class, 
             WebsiteSettingSeeder::class,
             SocialLinkSeeder::class,
         ]);
