@@ -14,6 +14,23 @@ class PageResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        return parent::toArray($request);
+        return [
+            'id' => $this->id,
+            'name' => $this->name,
+            'description' => $this->description,
+            'logo_path' => $this->logo_path,
+            'phone' => $this->phone,
+            'email' => $this->email,
+            'address' => $this->address,
+            'plus_code' => $this->plus_code,
+            'latitude' => $this->latitude,
+            'longitude' => $this->longitude,
+            'currency' => $this->currency,
+            'is_active' => $this->is_active,
+            'created_by' => $this->created_by,
+            'updated_by' => $this->updated_by,
+            'created_at' => $this->created_at?->toISOString(),
+            'updated_at' => $this->updated_at?->toISOString(),
+        ];
     }
 }
