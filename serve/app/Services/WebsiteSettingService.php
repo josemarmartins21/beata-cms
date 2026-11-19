@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Enums\CurrencyEnum;
+use App\Exceptions\InvalidCurrencyException;
 use App\Models\WebsiteSetting;
 use App\Services\Contracts\WebsiteSettingInterface;
 use Illuminate\Database\Eloquent\Collection;
@@ -28,7 +30,24 @@ class WebsiteSettingService implements WebsiteSettingInterface
     /** @param array<string, mixed> $data */
     public function store(array $data): WebsiteSetting
     {
-        return WebsiteSetting::query()->create($data);
+        try {
+
+            if (CurrencyEnum::tryFrom($data['currency']) === null) {
+                throw new InvalidCurrencyException();
+            }
+
+            return WebsiteSetting::query()->create($data);
+
+        } catch (InvalidCurrencyException $e) {
+            throw $e; // Re-throw the InvalidCurrencyException to be handled by the controller
+
+        } catch (\Throwable $th) {
+            Log::error('WebsiteSettingService - store method failed', [
+                'message' => $th->getMessage(),
+            ]);
+            
+            throw new \Exception('Erro ao criar configuração do site. Por favor, tente novamente');
+        }           
     }
 
     public function show(WebsiteSetting $websiteSetting): WebsiteSetting

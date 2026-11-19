@@ -45,6 +45,7 @@ class StoreWebsiteSettingRequest extends FormRequest
                 'required',
                 'string',
                 'max:25',
+                'regex:/^(?:\+244|00244)?(?:22|9[1-9])\d{7}$/',
             ],
 
             'email' => [
@@ -81,6 +82,7 @@ class StoreWebsiteSettingRequest extends FormRequest
                 'sometimes',
                 'string',
                 'size:3',
+                'in:AKZ,AOA,KZ',
             ],
         ];
     }

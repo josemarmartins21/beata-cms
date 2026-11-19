@@ -91,6 +91,7 @@ class UpdateWebsiteSettingRequest extends FormRequest
                 'required',
                 'string',
                 'size:3',
+                'in:AKZ,AOA,KZ',
             ],
         ];
     }

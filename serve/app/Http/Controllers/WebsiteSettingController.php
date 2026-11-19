@@ -41,7 +41,18 @@ class WebsiteSettingController extends Controller
      */
     public function store(StoreWebsiteSettingRequest $request)
     {
-        //
+        try {
+
+            $websiteSetting = $this->websiteSettingService->store($request->validated());
+
+            return $this->success(
+                $websiteSetting->toResource(WebsiteSettingResource::class),
+                'Website setting created successfully'
+            );
+
+        } catch (\Exception $e) {
+            return $this->error($e->getMessage());
+        }
     }
 
     /**
