@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreBusinessHourRequest;
 use App\Http\Requests\UpdateBusinessHourRequest;
-use App\Http\Resources\BusinessHourResource;
+use App\Http\Resources\Admin\BusinessHourResource;
 use App\Models\BusinessHour;
 use App\Services\Contracts\BusinessHourInterface;
 use App\Traits\HttpResponse;
@@ -15,9 +15,8 @@ class BusinessHourController extends Controller
 
     public function __construct(
         private readonly BusinessHourInterface $businessHourService
-    )
-    {
-    }
+    ) {}
+
     /**
      * Display a listing of the resource.
      */
@@ -32,7 +31,7 @@ class BusinessHourController extends Controller
 
         } catch (\Exception) {
             return $this->error('Failed to retrieve business hours', 500);
-        }       
+        }
     }
 
     /**
@@ -41,16 +40,15 @@ class BusinessHourController extends Controller
     public function store(StoreBusinessHourRequest $request)
     {
         try {
-            
+
             $this->businessHourService->store($request->validated());
 
-            return $this->success([], "Horário de funcionamento salvo com sucesso!", 201);
+            return $this->success([], 'Horário de funcionamento salvo com sucesso!', 201);
 
         } catch (\Exception $th) {
             return $this->error($th->getMessage(), 500);
         }
     }
-
 
     /**
      * Update the specified resource in storage.
@@ -58,10 +56,10 @@ class BusinessHourController extends Controller
     public function update(UpdateBusinessHourRequest $request, BusinessHour $businessHour)
     {
         try {
-            
+
             $this->businessHourService->update($request->validated(), $businessHour);
 
-            return $this->success($businessHour->toResource(BusinessHourResource::class), "Actualização de horário de funcionamento bem sucedida!");
+            return $this->success($businessHour->toResource(BusinessHourResource::class), 'Actualização de horário de funcionamento bem sucedida!');
 
         } catch (\Exception $th) {
             return $this->error($th->getMessage(), 500);
@@ -74,10 +72,10 @@ class BusinessHourController extends Controller
     public function destroy(BusinessHour $businessHour)
     {
         try {
-            
+
             $this->businessHourService->delete($businessHour);
 
-            return $this->success([], "Horário de funcionamento excluído com sucesso!");
+            return $this->success([], 'Horário de funcionamento excluído com sucesso!');
 
         } catch (\Exception $th) {
             return $this->error($th->getMessage(), 500);

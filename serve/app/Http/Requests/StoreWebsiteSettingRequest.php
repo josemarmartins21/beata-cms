@@ -12,7 +12,7 @@ class StoreWebsiteSettingRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return false;
+        return true;
     }
 
     /**
@@ -23,7 +23,82 @@ class StoreWebsiteSettingRequest extends FormRequest
     public function rules(): array
     {
         return [
-            //
+            'name' => [
+                'required',
+                'string',
+                'max:100',
+            ],
+
+            'description' => [
+                'nullable',
+                'string',
+            ],
+
+            'logo' => [
+                'nullable',
+                'image',
+                'mimes:jpeg,png,jpg,webp',
+                'max:2048',
+            ],
+
+            'phone' => [
+                'required',
+                'string',
+                'max:25',
+            ],
+
+            'email' => [
+                'nullable',
+                'email',
+                'max:150',
+            ],
+
+            'address' => [
+                'required',
+                'string',
+                'max:255',
+            ],
+
+            'plus_code' => [
+                'nullable',
+                'string',
+                'max:30',
+            ],
+
+            'latitude' => [
+                'nullable',
+                'numeric',
+                'between:-90,90',
+            ],
+
+            'longitude' => [
+                'nullable',
+                'numeric',
+                'between:-180,180',
+            ],
+
+            'currency' => [
+                'sometimes',
+                'string',
+                'size:3',
+            ],
+        ];
+    }
+
+    public function attributes(): array
+    {
+        return [
+            'name' => 'nome do estabelecimento',
+            'description' => 'descrição',
+            'logo' => 'logótipo',
+            'phone' => 'número de telefone',
+            'email' => 'endereço de e-mail',
+            'address' => 'endereço',
+            'plus_code' => 'código Plus',
+            'latitude' => 'latitude',
+            'longitude' => 'longitude',
+            'currency' => 'moeda',
+            'is_active' => 'estado de activação',
         ];
     }
 }
