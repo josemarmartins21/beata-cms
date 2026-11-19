@@ -96,6 +96,17 @@ class WebsiteSettingController extends Controller
      */
     public function destroy(WebsiteSetting $websiteSetting)
     {
-        //
+        try {
+
+            $this->websiteSettingService->delete($websiteSetting);
+
+            return $this->success(
+                null,
+                'Website setting deleted successfully'
+            );
+
+        } catch (\Exception $e) {
+            return $this->error($e->getMessage());
+        }
     }
 }

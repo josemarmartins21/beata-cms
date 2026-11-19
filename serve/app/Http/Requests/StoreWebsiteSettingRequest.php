@@ -81,7 +81,8 @@ class StoreWebsiteSettingRequest extends FormRequest
             'currency' => [
                 'sometimes',
                 'string',
-                'size:3',
+                'min:1',
+                'max:3',
                 'in:AKZ,AOA,KZ',
             ],
         ];

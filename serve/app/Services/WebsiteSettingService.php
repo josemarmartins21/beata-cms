@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\CurrencyEnum;
 use App\Exceptions\InvalidCurrencyException;
+use App\Exceptions\InvalidStatusForExclusionOfWebsiteSettingException;
 use App\Models\WebsiteSetting;
 use App\Services\Contracts\WebsiteSettingInterface;
 use Illuminate\Database\Eloquent\Collection;
@@ -32,8 +33,14 @@ class WebsiteSettingService implements WebsiteSettingInterface
     {
         try {
 
+            $websiteSetting = WebsiteSetting::query();
+
             if (CurrencyEnum::tryFrom($data['currency']) === null) {
                 throw new InvalidCurrencyException();
+            }
+
+            if ($websiteSetting->where('is_active', true)->count() === 0) {
+                $data['is_active'] = true;
             }
 
             return WebsiteSetting::query()->create($data);
@@ -73,7 +80,7 @@ class WebsiteSettingService implements WebsiteSettingInterface
             $websiteSetting->updateOrFail($data);
 
             return $websiteSetting->refresh();
-            
+
         } catch (\Throwable $th) {
             Log::error('WebsiteSettingService - update method failed', [
                 'message' => $th->getMessage(),
@@ -86,7 +93,23 @@ class WebsiteSettingService implements WebsiteSettingInterface
 
     public function delete(WebsiteSetting $websiteSetting): void
     {
-        $websiteSetting->deleteOrFail();
+        try {
+
+            if ($websiteSetting->is_active === true)
+            throw new InvalidStatusForExclusionOfWebsiteSettingException();
+
+            $websiteSetting->deleteOrFail();
+
+        } catch (InvalidStatusForExclusionOfWebsiteSettingException $e) {
+            throw $e;
+        } catch (\Throwable $th) {
+        
+            Log::error('WebsiteSettingService - delete method failed', [
+                'message' => $th->getMessage(),
+            ]);
+            
+            throw new \Exception('Erro ao deletar configuração do site. Por favor, tente novamente');
+        }
     }
 
     public function updateStatus(WebsiteSetting $websiteSetting, bool $isActive): void
