@@ -47,7 +47,7 @@ class WebsiteSettingController extends Controller
 
             return $this->success(
                 $websiteSetting->toResource(WebsiteSettingResource::class),
-                'Website setting created successfully'
+                'Website setting created successfully',
             );
 
         } catch (\Exception $e) {
@@ -77,7 +77,18 @@ class WebsiteSettingController extends Controller
      */
     public function update(UpdateWebsiteSettingRequest $request, WebsiteSetting $websiteSetting)
     {
-        //
+        try {
+
+            $updatedWebsiteSetting = $this->websiteSettingService->update($request->validated(), $websiteSetting);
+
+            return $this->success(
+                $updatedWebsiteSetting->toResource(WebsiteSettingResource::class),
+                'Website setting updated successfully'
+            );
+
+        } catch (\Exception $e) {
+            return $this->error($e->getMessage());
+        }
     }
 
     /**

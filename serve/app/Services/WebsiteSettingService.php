@@ -68,9 +68,20 @@ class WebsiteSettingService implements WebsiteSettingInterface
     /** @param array<string, mixed> $data */
     public function update(array $data, WebsiteSetting $websiteSetting): WebsiteSetting
     {
-        $websiteSetting->updateOrFail($data);
+        try {
 
-        return $websiteSetting->refresh();
+            $websiteSetting->updateOrFail($data);
+
+            return $websiteSetting->refresh();
+            
+        } catch (\Throwable $th) {
+            Log::error('WebsiteSettingService - update method failed', [
+                'message' => $th->getMessage(),
+            ]);
+            
+            throw new \Exception('Erro ao atualizar configuração do site. Por favor, tente novamente');
+        }
+
     }
 
     public function delete(WebsiteSetting $websiteSetting): void
