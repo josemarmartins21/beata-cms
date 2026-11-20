@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\ToggleWebsiteSettingStatusRequest;
 use App\Http\Resources\Admin\WebsiteSettingResource;
 use App\Models\WebsiteSetting;
 use App\Services\Contracts\WebsiteSettingInterface;
@@ -16,19 +15,14 @@ class ToggleWebsiteSettingStatusController extends Controller
         private readonly WebsiteSettingInterface $websiteSettingService
     ) {}
 
-    public function __invoke(
-        ToggleWebsiteSettingStatusRequest $request,
-        WebsiteSetting $websiteSetting
-    ) {
+    public function active(WebsiteSetting $websiteSetting)
+    {
         try {
-            $updatedWebsiteSetting = $this->websiteSettingService->updateStatus(
-                $websiteSetting,
-                $request->boolean('is_active')
-            );
+            $updatedWebsiteSetting = $this->websiteSettingService->active($websiteSetting);
 
             return $this->success(
                 $updatedWebsiteSetting->toResource(WebsiteSettingResource::class),
-                'Estado da configuração atualizado com sucesso.'
+                'Configuração do site activada com sucesso.'
             );
         } catch (\Throwable $exception) {
             return $this->error($exception->getMessage(), 500);

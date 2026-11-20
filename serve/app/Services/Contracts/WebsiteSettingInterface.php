@@ -20,5 +20,5 @@ interface WebsiteSettingInterface
 
     public function delete(WebsiteSetting $websiteSetting): void;
 
-    public function updateStatus(WebsiteSetting $websiteSetting, bool $isActive): void;
+    public function active(WebsiteSetting $websiteSetting): WebsiteSetting;
 }

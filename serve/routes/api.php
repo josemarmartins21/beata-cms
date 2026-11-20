@@ -10,7 +10,9 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('admin')->group(function () {
     Route::resource('pages', PageController::class);
     Route::resource('website-settings', WebsiteSettingController::class);
-    Route::patch('website-settings/{websiteSetting}/status', ToggleWebsiteSettingStatusController::class);
+
+    Route::patch('website-settings/{websiteSetting}/activate', [ToggleWebsiteSettingStatusController::class, 'active']);
+
     Route::resource('business-hours', BusinessHourController::class)->except(['show', 'create', 'edit']);
 });
 

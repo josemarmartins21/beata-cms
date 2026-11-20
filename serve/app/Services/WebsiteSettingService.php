@@ -8,6 +8,7 @@ use App\Exceptions\InvalidStatusForExclusionOfWebsiteSettingException;
 use App\Models\WebsiteSetting;
 use App\Services\Contracts\WebsiteSettingInterface;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 class WebsiteSettingService implements WebsiteSettingInterface
@@ -23,7 +24,7 @@ class WebsiteSettingService implements WebsiteSettingInterface
             Log::error('WebsiteSettingService - index method failed', [
                 'message' => $th->getMessage(),
             ]);
-            
+
             throw new \Exception('Erro ao recuperar configurações do site. Por favor, tente novamente');
         }
     }
@@ -36,7 +37,7 @@ class WebsiteSettingService implements WebsiteSettingInterface
             $websiteSetting = WebsiteSetting::query();
 
             if (CurrencyEnum::tryFrom($data['currency']) === null) {
-                throw new InvalidCurrencyException();
+                throw new InvalidCurrencyException;
             }
 
             if ($websiteSetting->where('is_active', true)->count() === 0) {
@@ -47,14 +48,13 @@ class WebsiteSettingService implements WebsiteSettingInterface
 
         } catch (InvalidCurrencyException $e) {
             throw $e; // Re-throw the InvalidCurrencyException to be handled by the controller
-
         } catch (\Throwable $th) {
             Log::error('WebsiteSettingService - store method failed', [
                 'message' => $th->getMessage(),
             ]);
-            
+
             throw new \Exception('Erro ao criar configuração do site. Por favor, tente novamente');
-        }           
+        }
     }
 
     public function show(WebsiteSetting $websiteSetting): WebsiteSetting
@@ -67,7 +67,7 @@ class WebsiteSettingService implements WebsiteSettingInterface
             Log::error('WebsiteSettingService - show method failed', [
                 'message' => $th->getMessage(),
             ]);
-            
+
             throw new \Exception('Erro ao recuperar configuração do site. Por favor, tente novamente');
         }
     }
@@ -85,7 +85,7 @@ class WebsiteSettingService implements WebsiteSettingInterface
             Log::error('WebsiteSettingService - update method failed', [
                 'message' => $th->getMessage(),
             ]);
-            
+
             throw new \Exception('Erro ao atualizar configuração do site. Por favor, tente novamente');
         }
 
@@ -95,26 +95,62 @@ class WebsiteSettingService implements WebsiteSettingInterface
     {
         try {
 
-            if ($websiteSetting->is_active === true)
-            throw new InvalidStatusForExclusionOfWebsiteSettingException();
+            if ($websiteSetting->is_active === true) {
+                throw new InvalidStatusForExclusionOfWebsiteSettingException;
+            }
 
             $websiteSetting->deleteOrFail();
 
         } catch (InvalidStatusForExclusionOfWebsiteSettingException $e) {
             throw $e;
         } catch (\Throwable $th) {
-        
+
             Log::error('WebsiteSettingService - delete method failed', [
                 'message' => $th->getMessage(),
             ]);
-            
+
             throw new \Exception('Erro ao deletar configuração do site. Por favor, tente novamente');
         }
     }
 
-    public function updateStatus(WebsiteSetting $websiteSetting, bool $isActive): void
+    public function active(WebsiteSetting $websiteSetting): WebsiteSetting
     {
-        $websiteSetting->updateOrFail(['is_active' => $isActive]);
+        try {
+            return DB::transaction(function () use ($websiteSetting): WebsiteSetting {
+                $settings = WebsiteSetting::query()
+                    ->orderBy('id')
+                    ->lockForUpdate()
+                    ->get();
 
+                $targetSetting = $settings->firstWhere('id', $websiteSetting->id);
+
+                if ($targetSetting === null) {
+                    throw new \RuntimeException('A configuração do site não foi encontrada.');
+                }
+
+                foreach ($settings as $setting) {
+                    if ($setting->is_active && $setting->id !== $targetSetting->id) {
+                        $this->disable($setting);
+                    }
+                }
+
+                if (! $targetSetting->is_active) {
+                    $targetSetting->updateOrFail(['is_active' => true]);
+                }
+
+                return $targetSetting->refresh();
+            });
+        } catch (\Throwable $th) {
+            Log::error('WebsiteSettingService - active method failed', [
+                'message' => $th->getMessage(),
+            ]);
+
+            throw new \Exception('Erro ao activar configuração do site. Por favor, tente novamente', previous: $th);
+        }
+    }
+
+    private function disable(WebsiteSetting $websiteSetting): void
+    {
+        $websiteSetting->updateOrFail(['is_active' => false]);
     }
 }
