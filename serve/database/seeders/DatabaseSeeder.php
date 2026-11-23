@@ -18,7 +18,7 @@ class DatabaseSeeder extends Seeder
             UserSeeder::class,
             PageSeeder::class,
             //BusinessHourSeeder::class, 
-            WebsiteSettingSeeder::class,
+            //WebsiteSettingSeeder::class,
             SocialLinkSeeder::class,
         ]);
     }

@@ -60,7 +60,11 @@ quando necessário e posteriormente poder actualizar também.
 
 
 ## Manipulação dos dados
-- CRUD (criar, ler, actualizar, excluir)
+- Criar
+- Ler
+- Actualizar
+- Excluir
+- Actualizar visibilidade
 ---
 
 # Requisitos Funcionais
@@ -134,6 +138,13 @@ Retorna:
 
 ```
 DELETE /social-links/{id}
+```
+
+Retorna:
+
+- Menssagem de sucesso!
+
+PATCH /social-links/{id}/toggle
 ```
 
 Retorna:

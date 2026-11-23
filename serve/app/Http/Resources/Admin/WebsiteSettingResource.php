@@ -1,11 +1,11 @@
 <?php
 
-namespace App\Http\Resources;
+namespace App\Http\Resources\Admin;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-class PublicWebsiteSettingResource extends JsonResource
+class WebsiteSettingResource extends JsonResource
 {
     /**
      * Transform the resource into an array.
@@ -26,6 +26,9 @@ class PublicWebsiteSettingResource extends JsonResource
             'latitude' => $this->latitude,
             'longitude' => $this->longitude,
             'currency' => $this->currency,
+            'is_active' => $this->is_active,
+            'created_at' => $this->created_at?->toISOString(),
+            'updated_at' => $this->updated_at?->toISOString(),
         ];
     }
 }

@@ -1,0 +1,31 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Resources\Admin\WebsiteSettingResource;
+use App\Models\WebsiteSetting;
+use App\Services\Contracts\WebsiteSettingInterface;
+use App\Traits\HttpResponse;
+
+class ToggleWebsiteSettingStatusController extends Controller
+{
+    use HttpResponse;
+
+    public function __construct(
+        private readonly WebsiteSettingInterface $websiteSettingService
+    ) {}
+
+    public function active(WebsiteSetting $websiteSetting)
+    {
+        try {
+            $updatedWebsiteSetting = $this->websiteSettingService->active($websiteSetting);
+
+            return $this->success(
+                $updatedWebsiteSetting->toResource(WebsiteSettingResource::class),
+                'Configuração do site activada com sucesso.'
+            );
+        } catch (\Throwable $exception) {
+            return $this->error($exception->getMessage(), 500);
+        }
+    }
+}

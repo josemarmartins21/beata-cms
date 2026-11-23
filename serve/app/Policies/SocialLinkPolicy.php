@@ -12,7 +12,7 @@ class SocialLinkPolicy
      */
     public function viewAny(User $user): bool
     {
-        return false;
+        return $this->canManageSocialLinks($user);
     }
 
     /**
@@ -20,7 +20,7 @@ class SocialLinkPolicy
      */
     public function view(User $user, SocialLink $socialLink): bool
     {
-        return false;
+        return $this->canManageSocialLinks($user);
     }
 
     /**
@@ -28,7 +28,7 @@ class SocialLinkPolicy
      */
     public function create(User $user): bool
     {
-        return false;
+        return $this->canManageSocialLinks($user);
     }
 
     /**
@@ -36,7 +36,7 @@ class SocialLinkPolicy
      */
     public function update(User $user, SocialLink $socialLink): bool
     {
-        return false;
+        return $this->canManageSocialLinks($user);
     }
 
     /**
@@ -44,7 +44,7 @@ class SocialLinkPolicy
      */
     public function delete(User $user, SocialLink $socialLink): bool
     {
-        return false;
+        return $this->canManageSocialLinks($user);
     }
 
     /**
@@ -61,5 +61,10 @@ class SocialLinkPolicy
     public function forceDelete(User $user, SocialLink $socialLink): bool
     {
         return false;
+    }
+
+    private function canManageSocialLinks(User $user): bool
+    {
+        return $user->hasAnyRole(['Administrador', 'Gerente']);
     }
 }
