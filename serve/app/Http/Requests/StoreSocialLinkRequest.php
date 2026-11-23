@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreSocialLinkRequest extends FormRequest
@@ -12,18 +11,29 @@ class StoreSocialLinkRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return false;
+        return true;
     }
 
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, ValidationRule|array<mixed>|string>
+     * @return array<string, mixed>
      */
     public function rules(): array
     {
         return [
-            //
+            'platform' => ['required', 'string', 'max:50', 'unique:social_links,platform'],
+            'url' => ['required', 'string', 'url', 'max:255', 'unique:social_links,url'],
+            'is_active' => ['required', 'boolean'],
+        ];
+    }
+
+    public function attributes(): array
+    {
+        return [
+            'platform' => 'plataforma',
+            'url' => 'link',
+            'is_active' => 'visibilidade',
         ];
     }
 }

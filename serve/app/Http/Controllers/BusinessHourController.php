@@ -75,7 +75,7 @@ class BusinessHourController extends Controller
 
             $this->businessHourService->delete($businessHour);
 
-            return $this->success([], 'Horário de funcionamento excluído com sucesso!');
+            return $this->success([], 'Horário de funcionamento excluído com sucesso!', 204);
 
         } catch (\Exception $th) {
             return $this->error($th->getMessage(), 500);

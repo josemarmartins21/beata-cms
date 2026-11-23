@@ -17,7 +17,6 @@ class WebsiteSettingController extends Controller
         private readonly WebsiteSettingInterface $websiteSettingService
     ) {}
 
-
     /**
      * Display a listing of the resource.
      */
@@ -48,6 +47,7 @@ class WebsiteSettingController extends Controller
             return $this->success(
                 $websiteSetting->toResource(WebsiteSettingResource::class),
                 'Website setting created successfully',
+                201
             );
 
         } catch (\Exception $e) {
@@ -102,7 +102,8 @@ class WebsiteSettingController extends Controller
 
             return $this->success(
                 null,
-                'Website setting deleted successfully'
+                'Website setting deleted successfully',
+                204
             );
 
         } catch (\Exception $e) {

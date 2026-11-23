@@ -36,12 +36,16 @@ class WebsiteSettingService implements WebsiteSettingInterface
 
             $websiteSetting = WebsiteSetting::query();
 
-            if (CurrencyEnum::tryFrom($data['currency']) === null) {
-                throw new InvalidCurrencyException;
+            if (array_key_exists('currency', $data)) {
+                if (CurrencyEnum::tryFrom($data['currency']) === null) {
+                    throw new InvalidCurrencyException;
+                }
             }
 
             if ($websiteSetting->where('is_active', true)->count() === 0) {
                 $data['is_active'] = true;
+            } else {
+                $data['is_active'] = false;
             }
 
             return WebsiteSetting::query()->create($data);
