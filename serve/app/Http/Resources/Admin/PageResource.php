@@ -1,7 +1,9 @@
 <?php
 
-namespace App\Http\Resources;
+namespace App\Http\Resources\Admin;
 
+
+use App\Http\Resources\Admin\PageSectionResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -16,17 +18,10 @@ class PageResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'name' => $this->name,
-            'description' => $this->description,
-            'logo_path' => $this->logo_path,
-            'phone' => $this->phone,
-            'email' => $this->email,
-            'address' => $this->address,
-            'plus_code' => $this->plus_code,
-            'latitude' => $this->latitude,
-            'longitude' => $this->longitude,
-            'currency' => $this->currency,
-            'is_active' => $this->is_active,
+            'title' => $this->title,
+            'slug' => $this->slug,
+            'status' => $this->status,
+            'sections' => PageSectionResource::collection($this->whenLoaded('sections')),
             'created_by' => $this->created_by,
             'updated_by' => $this->updated_by,
             'created_at' => $this->created_at?->toISOString(),

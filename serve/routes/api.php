@@ -2,19 +2,22 @@
 
 use App\Http\Controllers\BusinessHourController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\PublicPageController;
 use App\Http\Controllers\PublicSocialLinkController;
 use App\Http\Controllers\PublicWebsiteSettingController;
 use App\Http\Controllers\SocialLinkController;
+use App\Http\Controllers\TogglePageStatusController;
 use App\Http\Controllers\ToggleSocialLinkStatusController;
 use App\Http\Controllers\ToggleWebsiteSettingStatusController;
 use App\Http\Controllers\WebsiteSettingController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('admin')->group(function () {
-    Route::apiResource('social-links', SocialLinkController::class);
+Route::prefix('admin')->middleware('auth')->group(function () {
+    Route::resource('social-links', SocialLinkController::class);
     Route::patch('social-links/{socialLink}/toggle', [ToggleSocialLinkStatusController::class, 'toggle']);
-    Route::resource('pages', PageController::class);
-    
+    Route::resource('pages', PageController::class)->only(['index', 'show', 'update']);
+    Route::patch('pages/{page}/toggle', [TogglePageStatusController::class, 'toggle']);
+
     Route::resource('website-settings', WebsiteSettingController::class);
     Route::patch('website-settings/{websiteSetting}/activate', [ToggleWebsiteSettingStatusController::class, 'active']);
 
@@ -22,6 +25,8 @@ Route::prefix('admin')->group(function () {
 });
 
 Route::prefix('public')->group(function () {
+    Route::get('pages', [PublicPageController::class, 'index']);
+    Route::get('pages/{slug}', [PublicPageController::class, 'show']);
     Route::get('website-settings', PublicWebsiteSettingController::class);
     Route::get('social-links', PublicSocialLinkController::class);
 });

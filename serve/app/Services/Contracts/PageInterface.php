@@ -1,19 +1,24 @@
 <?php
 
-use Illuminate\Database\Eloquent\Collection;
+namespace App\Services\Contracts;
 
+use App\Models\Page;
+use Illuminate\Database\Eloquent\Collection;
 
 interface PageInterface
 {
-    /**
-     * Returns a collection of all pages.
-     * 
-     * @return Collection
-     */
+    /** @return Collection<int, Page> */
     public function index(): Collection;
 
-    /* public function store(array $data);
-    public function show(string $id);
-    public function update(string $id, array $data);
-    public function destroy(string $id); */
+    /** @return Collection<int, Page> */
+    public function publicIndex(): Collection;
+
+    public function show(Page $page): Page;
+
+    public function publicShow(string $slug): Page;
+
+    /** @param array<string, mixed> $data */
+    public function update(array $data, Page $page): Page;
+
+    public function toggle(Page $page): Page;
 }

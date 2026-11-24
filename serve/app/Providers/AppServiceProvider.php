@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Services\BusinessHourService;
 use App\Services\Contracts\BusinessHourInterface;
+use App\Services\Contracts\PageInterface;
 use App\Services\Contracts\SocialLinkInterface;
 use App\Services\Contracts\WebsiteSettingInterface;
 use App\Services\PageService;
@@ -11,7 +12,6 @@ use App\Services\SocialLinkService;
 use App\Services\WebsiteSettingService;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Support\ServiceProvider;
-use PageInterface;
 
 class AppServiceProvider extends ServiceProvider
 {
