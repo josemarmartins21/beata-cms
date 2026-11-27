@@ -12,7 +12,7 @@ use App\Http\Controllers\ToggleWebsiteSettingStatusController;
 use App\Http\Controllers\WebsiteSettingController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('admin')->middleware('auth')->group(function () {
+Route::prefix('admin')->middleware('auth:sanctum')->group(function () {
     Route::resource('social-links', SocialLinkController::class);
     Route::patch('social-links/{socialLink}/toggle', [ToggleSocialLinkStatusController::class, 'toggle']);
     Route::resource('pages', PageController::class)->only(['index', 'show', 'update']);

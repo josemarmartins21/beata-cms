@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\UpdatePageRequest;
-use App\Http\Resources\PageResource;
+use App\Http\Resources\Admin\PageResource;
 use App\Models\Page;
 use App\Services\Contracts\PageInterface;
 use App\Traits\HttpResponse;
