@@ -18,13 +18,13 @@ class PageFactory extends Factory
      */
     public function definition(): array
     {
-        $user = User::all()->random();
-        
+        $userId = User::query()->inRandomOrder()->value('id');
+
         return [
             'title' => fake()->sentence(3),
             'slug' => fake()->unique()->slug(),
             'status' => true,
-            'created_by' => $user ? $user->id : null,
+            'created_by' => $userId,
         ];
     }
 }
