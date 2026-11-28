@@ -19,19 +19,18 @@ class PageSectionFactory extends Factory
      */
     public function definition(): array
     {
-        $user = User::all()->random(); 
+        $user = User::query()->inRandomOrder()->first();
+
         return [
             'page_id' => Page::factory(),
+            'key' => fake()->unique()->slug(2),
             'title' => fake()->sentence(3),
-            'type' => fake()->randomElement(['text', 'image', 'video']),
             'content' => [
-                'text' => fake()->paragraph(),
-                'image_url' => fake()->imageUrl(),
-                'video_url' => fake()->url(),
+                'description' => fake()->paragraph(),
+                'image' => ['url' => fake()->imageUrl(), 'alt' => fake()->sentence(3)],
             ],
-            'image_path' => null,
             'is_visible' => true,
-            'sort_order' => fake()->numberBetween(1, 5),
+            'position' => fake()->numberBetween(1, 5),
             'created_by' => $user ? $user->id : null,
         ];
     }

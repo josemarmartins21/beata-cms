@@ -159,8 +159,7 @@ O sistema deve aplicar validações específicas por `key`, mesmo que todas as s
 | `page_id` | BIGINT | Obrigatório; referência a `pages.id` |
 | `key` | VARCHAR(100) | Obrigatório; imutável pelo CMS |
 | `title` | VARCHAR(255) | Opcional na tabela; validação por secção |
-| `description` | TEXT | Opcional na tabela; validação por secção |
-| `image` | VARCHAR(255) | Opcional; referência ao ficheiro |
+| `content` | json | obrigatório; pode conter diversos campos diferentes para cada registo |
 | `is_visible` | BOOLEAN | Obrigatório; valor inicial definido pelos programadores |
 | `position` | INT | Obrigatório; ordem na página |
 | `created_at` | TIMESTAMP | Registo de criação |

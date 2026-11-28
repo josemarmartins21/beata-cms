@@ -13,7 +13,7 @@ class ToggleSocialLinkStatusController extends Controller
 
     public function __construct(private readonly SocialLinkInterface $socialLinkService) {}
 
-    public function toggle(SocialLink $socialLink)
+    public function __invoke(SocialLink $socialLink)
     {
         try {
             $updatedSocialLink = $this->socialLinkService->toggle($socialLink);

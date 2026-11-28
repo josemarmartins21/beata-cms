@@ -2,34 +2,46 @@
 
 namespace App\Models;
 
-use Database\Factories\PageSectionFactory;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Auth;
 
 class PageSection extends Model
 {
-    /** @use HasFactory<PageSectionFactory> */
     use HasFactory;
-
     use HasUuids;
 
     protected $fillable = [
-        'page_id',
+        'key',
         'title',
-        'type',
         'content',
-        'image_path',
         'is_visible',
-        'sort_order',
+        'position',
     ];
 
     protected $casts = [
         'content' => 'array',
         'is_visible' => 'boolean',
-        'sort_order' => 'integer',
+        'position' => 'integer',
     ];
+
+    protected static function booted(): void
+    {
+        static::creating(function (self $section): void {
+            if (Auth::id() !== null) {
+                $section->created_by ??= Auth::id();
+                $section->updated_by ??= Auth::id();
+            }
+        });
+
+        static::updating(function (self $section): void {
+            if (Auth::id() !== null) {
+                $section->updated_by = Auth::id();
+            }
+        });
+    }
 
     public function page(): BelongsTo
     {
