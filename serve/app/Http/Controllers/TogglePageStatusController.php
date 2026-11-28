@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Exceptions\InvalidStatusForDeactivationOfLastPageException;
-use App\Http\Resources\PageResource;
+use App\Http\Resources\Admin\PageResource;
 use App\Models\Page;
 use App\Services\Contracts\PageInterface;
 use App\Traits\HttpResponse;
@@ -14,7 +14,7 @@ class TogglePageStatusController extends Controller
 
     public function __construct(private readonly PageInterface $pageService) {}
 
-    public function toggle(Page $page)
+    public function __invoke(Page $page)
     {
         try {
             $updatedPage = $this->pageService->toggle($page);

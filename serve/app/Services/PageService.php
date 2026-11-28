@@ -32,12 +32,12 @@ class PageService implements PageInterface
             Log::error('PageService - publicIndex method failed', ['message' => $exception->getMessage()]);
 
             throw new \RuntimeException('Erro ao recuperar páginas públicas. Tente novamente.');
-        }   
+        }
     }
 
     public function show(Page $page): Page
     {
-        return $page->load('sections');
+        return $page->load(['sections' => fn ($query) => $query->orderBy('position')]);
     }
 
     public function publicShow(string $slug): Page
@@ -45,7 +45,7 @@ class PageService implements PageInterface
         return Page::query()
             ->where('status', true)
             ->where('slug', $slug)
-            ->with(['sections' => fn ($query) => $query->where('is_visible', true)])
+            ->with(['sections' => fn ($query) => $query->where('is_visible', true)->orderBy('position')])
             ->firstOrFail();
     }
 

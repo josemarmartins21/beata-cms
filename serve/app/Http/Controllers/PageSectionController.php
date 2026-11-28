@@ -2,49 +2,58 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\StorePageSectionRequest;
+use App\Http\Requests\ReorderPageSectionsRequest;
 use App\Http\Requests\UpdatePageSectionRequest;
+use App\Http\Resources\Admin\PageSectionResource;
+use App\Models\Page;
 use App\Models\PageSection;
+use App\Services\PageSectionService;
+use App\Traits\HttpResponse;
 
 class PageSectionController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    use HttpResponse;
+
+    public function __construct(private readonly PageSectionService $pageSectionService) {}
+
+    public function index(Page $page)
     {
-        //
+        try {
+            return $this->success(PageSectionResource::collection($this->pageSectionService->index($page)));
+        } catch (\Throwable $exception) {
+            return $this->error($exception->getMessage());
+        }
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(StorePageSectionRequest $request)
+    public function show(Page $page, PageSection $section)
     {
-        //
+        return $this->success(new PageSectionResource($this->pageSectionService->show($page, $section)));
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(PageSection $pageSection)
+    public function update(UpdatePageSectionRequest $request, Page $page, PageSection $section)
     {
-        //
+        abort_unless($section->page_id === $page->id, 404);
+
+        try {
+            $updatedSection = $this->pageSectionService->update($section, $request->validated());
+
+            return $this->success(new PageSectionResource($updatedSection), 'Secção actualizada com sucesso.');
+        } catch (\Throwable $exception) {
+            return $this->error($exception->getMessage());
+        }
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(UpdatePageSectionRequest $request, PageSection $pageSection)
+    public function reorder(ReorderPageSectionsRequest $request, Page $page)
     {
-        //
-    }
+        try {
+            // Ordenar com base na ordem dos ids dados
+            $sections = $this->pageSectionService->reorder($page, $request->validated('section_ids'));
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(PageSection $pageSection)
-    {
-        //
+            return $this->success(PageSectionResource::collection($sections), 'Secções reordenadas com sucesso.');
+        } catch (\InvalidArgumentException $exception) {
+            return $this->error($exception->getMessage(), 422);
+        } catch (\Throwable $exception) {
+            return $this->error($exception->getMessage());
+        }
     }
 }

@@ -2,7 +2,6 @@
 
 namespace App\Http\Resources\Admin;
 
-
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -15,6 +14,13 @@ class PageSectionResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        return parent::toArray($request);
+        return [
+            'id' => $this->id,
+            'key' => $this->key,
+            'title' => $this->title,
+            'content' => $this->content,
+            'is_visible' => $this->is_visible,
+            'position' => $this->position,
+        ];
     }
 }

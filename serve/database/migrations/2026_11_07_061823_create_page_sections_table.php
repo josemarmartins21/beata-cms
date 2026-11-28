@@ -14,15 +14,16 @@ return new class extends Migration
         Schema::create('page_sections', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('page_id')->constrained();
-            $table->string('title', 150)->nullable();
-            $table->string('type', 40);
-            $table->json('content')->nullable();
-            $table->string('image_path')->nullable();
+            $table->string('key', 100);
+            $table->string('title')->nullable();
+            $table->json('content');
             $table->boolean('is_visible')->default(true);
-            $table->unsignedSmallInteger('sort_order')->default(0);
+            $table->unsignedInteger('position')->default(0);
             $table->foreignUuid('created_by')->nullable()->constrained('users')->nullOnDelete();
             $table->foreignUuid('updated_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamps();
+            $table->unique(['page_id', 'key']);
+            $table->index(['page_id', 'position']);
         });
     }
 

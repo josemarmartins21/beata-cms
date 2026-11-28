@@ -15,7 +15,7 @@ class ToggleWebsiteSettingStatusController extends Controller
         private readonly WebsiteSettingInterface $websiteSettingService
     ) {}
 
-    public function active(WebsiteSetting $websiteSetting)
+    public function __invoke(WebsiteSetting $websiteSetting)
     {
         try {
             $updatedWebsiteSetting = $this->websiteSettingService->active($websiteSetting);
