@@ -7,6 +7,7 @@ use App\Http\Resources\Admin\PageResource;
 use App\Models\Page;
 use App\Services\Contracts\PageInterface;
 use App\Traits\HttpResponse;
+use Exception;
 
 class TogglePageStatusController extends Controller
 {
@@ -25,8 +26,8 @@ class TogglePageStatusController extends Controller
             return $this->success(new PageResource($updatedPage), $message);
         } catch (InvalidStatusForDeactivationOfLastPageException $exception) {
             return $this->error($exception->getMessage(), 422);
-        } catch (\Throwable $exception) {
-            return $this->error($exception->getMessage());
+        } catch (Exception $exception) {
+            return $this->error($exception->getMessage(), 500);
         }
     }
 }

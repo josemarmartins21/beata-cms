@@ -3,14 +3,16 @@
 namespace App\Http\Controllers;
 
 use App\Http\Resources\Public\PublicSocialLinkResource;
-use App\Models\SocialLink;
+use App\Services\Contracts\SocialLinkInterface;
 use App\Traits\HttpResponse;
+use Exception;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
 
 class PublicSocialLinkController extends Controller
 {
     use HttpResponse;
+
+    public function __construct(private readonly SocialLinkInterface $socialLinkService) {}
 
     /**
      * Handle the incoming request.
@@ -19,15 +21,10 @@ class PublicSocialLinkController extends Controller
     {
         try {
             return $this->success(PublicSocialLinkResource::collection(
-                SocialLink::select('platform', 'url')->where('is_active', true)
-                    ->get())
-            );
-        } catch (\Throwable $exception) {
-            Log::error('PublicSocialLinkController - __invoke method failed', [
-                'message' => $exception->getMessage(),
-            ]);
-
-            return $this->error('Erro ao recuperar links de redes sociais. Tente novamente.');
+                $this->socialLinkService->publicIndex()
+            ));
+        } catch (Exception $exception) {
+            return $this->error($exception->getMessage(), 500);
         }
     }
 }

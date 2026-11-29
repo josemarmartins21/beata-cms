@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Policies\BusinessHourPolicy;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Auth;
 
+#[UsePolicy(BusinessHourPolicy::class)]
 class BusinessHour extends Model
 {
     /** @use HasFactory<BusinessHourFactory> */

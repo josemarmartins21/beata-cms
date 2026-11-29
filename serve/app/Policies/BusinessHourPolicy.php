@@ -3,6 +3,7 @@
 namespace App\Policies;
 
 use App\Models\BusinessHour;
+use App\Models\Role;
 use App\Models\User;
 
 class BusinessHourPolicy
@@ -12,6 +13,10 @@ class BusinessHourPolicy
      */
     public function viewAny(User $user): bool
     {
+        if ($user->hasPermissionTo('business-hours.view')) {
+            return true;
+        }
+
         return false;
     }
 

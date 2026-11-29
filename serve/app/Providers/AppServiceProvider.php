@@ -2,15 +2,20 @@
 
 namespace App\Providers;
 
+use App\Models\BusinessHour;
+use App\Policies\BusinessHourPolicy;
 use App\Services\BusinessHourService;
 use App\Services\Contracts\BusinessHourInterface;
 use App\Services\Contracts\PageInterface;
+use App\Services\Contracts\RolePermissionInterface;
 use App\Services\Contracts\SocialLinkInterface;
 use App\Services\Contracts\WebsiteSettingInterface;
 use App\Services\PageService;
+use App\Services\RolePermissionService;
 use App\Services\SocialLinkService;
 use App\Services\WebsiteSettingService;
 use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -24,6 +29,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(BusinessHourInterface::class, BusinessHourService::class);
         $this->app->bind(SocialLinkInterface::class, SocialLinkService::class);
         $this->app->bind(WebsiteSettingInterface::class, WebsiteSettingService::class);
+        $this->app->bind(RolePermissionInterface::class, RolePermissionService::class);
     }
 
     /**
@@ -34,5 +40,10 @@ class AppServiceProvider extends ServiceProvider
         ResetPassword::createUrlUsing(function (object $notifiable, string $token) {
             return config('app.frontend_url')."/password-reset/$token?email={$notifiable->getEmailForPasswordReset()}";
         });
+
+        Gate::before(function ($user, $ability) {
+            return $user->hasRole('Super Administrador') ? true : null;
+        });
+
     }
 }

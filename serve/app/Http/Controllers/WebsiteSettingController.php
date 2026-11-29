@@ -8,6 +8,7 @@ use App\Http\Resources\Admin\WebsiteSettingResource;
 use App\Models\WebsiteSetting;
 use App\Services\Contracts\WebsiteSettingInterface;
 use App\Traits\HttpResponse;
+use Exception;
 
 class WebsiteSettingController extends Controller
 {
@@ -30,8 +31,8 @@ class WebsiteSettingController extends Controller
                 WebsiteSettingResource::collection($websiteSettings), 'Website settings retrieved successfully',
             );
 
-        } catch (\Exception $e) {
-            return $this->error($e->getMessage());
+        } catch (Exception $exception) {
+            return $this->error($exception->getMessage(), 500);
         }
     }
 
@@ -50,8 +51,8 @@ class WebsiteSettingController extends Controller
                 201
             );
 
-        } catch (\Exception $e) {
-            return $this->error($e->getMessage());
+        } catch (Exception $exception) {
+            return $this->error($exception->getMessage(), 500);
         }
     }
 
@@ -67,8 +68,8 @@ class WebsiteSettingController extends Controller
                 'Website setting retrieved successfully'
             );
 
-        } catch (\Exception $e) {
-            return $this->error($e->getMessage());
+        } catch (Exception $exception) {
+            return $this->error($exception->getMessage(), 500);
         }
     }
 
@@ -86,8 +87,8 @@ class WebsiteSettingController extends Controller
                 'Website setting updated successfully'
             );
 
-        } catch (\Exception $e) {
-            return $this->error($e->getMessage());
+        } catch (Exception $exception) {
+            return $this->error($exception->getMessage(), 500);
         }
     }
 
@@ -106,8 +107,8 @@ class WebsiteSettingController extends Controller
                 204
             );
 
-        } catch (\Exception $e) {
-            return $this->error($e->getMessage());
+        } catch (Exception $exception) {
+            return $this->error($exception->getMessage(), 500);
         }
     }
 }

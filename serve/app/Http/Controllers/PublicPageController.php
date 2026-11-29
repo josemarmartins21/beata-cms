@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Resources\Admin\PublicPageResource;
 use App\Services\Contracts\PageInterface;
 use App\Traits\HttpResponse;
+use Exception;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 class PublicPageController extends Controller
@@ -17,8 +18,8 @@ class PublicPageController extends Controller
     {
         try {
             return $this->success(PublicPageResource::collection($this->pageService->publicIndex()));
-        } catch (\Throwable $exception) {
-            return $this->error($exception->getMessage());
+        } catch (Exception $exception) {
+            return $this->error($exception->getMessage(), 500);
         }
     }
 

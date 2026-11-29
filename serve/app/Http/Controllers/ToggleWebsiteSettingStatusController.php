@@ -6,6 +6,7 @@ use App\Http\Resources\Admin\WebsiteSettingResource;
 use App\Models\WebsiteSetting;
 use App\Services\Contracts\WebsiteSettingInterface;
 use App\Traits\HttpResponse;
+use Exception;
 
 class ToggleWebsiteSettingStatusController extends Controller
 {
@@ -24,7 +25,7 @@ class ToggleWebsiteSettingStatusController extends Controller
                 $updatedWebsiteSetting->toResource(WebsiteSettingResource::class),
                 'Configuração do site activada com sucesso.'
             );
-        } catch (\Throwable $exception) {
+        } catch (Exception $exception) {
             return $this->error($exception->getMessage(), 500);
         }
     }

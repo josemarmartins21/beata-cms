@@ -7,6 +7,7 @@ use App\Http\Resources\Admin\PageResource;
 use App\Models\Page;
 use App\Services\Contracts\PageInterface;
 use App\Traits\HttpResponse;
+use Exception;
 
 class PageController extends Controller
 {
@@ -21,8 +22,8 @@ class PageController extends Controller
     {
         try {
             return $this->success(PageResource::collection($this->pageService->index()));
-        } catch (\Throwable $exception) {
-            return $this->error($exception->getMessage());
+        } catch (Exception $exception) {
+            return $this->error($exception->getMessage(), 500);
         }
     }
 
@@ -43,8 +44,8 @@ class PageController extends Controller
             $updatedPage = $this->pageService->update($request->validated(), $page);
 
             return $this->success(new PageResource($updatedPage), 'Página actualizada com sucesso.');
-        } catch (\Throwable $exception) {
-            return $this->error($exception->getMessage());
+        } catch (Exception $exception) {
+            return $this->error($exception->getMessage(), 500);
         }
     }
 }

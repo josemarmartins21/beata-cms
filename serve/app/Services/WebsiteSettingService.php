@@ -157,4 +157,18 @@ class WebsiteSettingService implements WebsiteSettingInterface
     {
         $websiteSetting->updateOrFail(['is_active' => false]);
     }
+
+    public function publicActive(): ?WebsiteSetting
+    {
+        try {
+            return WebsiteSetting::query()->where('is_active', true)->first();
+        } catch (\Throwable $exception) {
+            Log::error('WebsiteSettingService - publicActive method failed', [
+                'message' => $exception->getMessage(),
+                'trace' => $exception->getTraceAsString(),
+            ]);
+
+            throw new \Exception('Erro ao recuperar as configurações do site. Por favor, tente novamente.', previous: $exception);
+        }
+    }
 }

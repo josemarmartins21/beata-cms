@@ -7,9 +7,9 @@ use App\Http\Requests\UpdatePageSectionVisibilityRequest;
 use App\Http\Resources\Admin\PageSectionResource;
 use App\Models\Page;
 use App\Models\PageSection;
-use App\Models\WebsiteSetting;
 use App\Services\PageSectionService;
 use App\Traits\HttpResponse;
+use Exception;
 
 class TogglePageSectionStatusController extends Controller
 {
@@ -38,8 +38,8 @@ class TogglePageSectionStatusController extends Controller
 
         } catch (InvalidStatusForDeactivationOfLastPageSectionException $exception) {
             return $this->error($exception->getMessage(), 422);
-        } catch (\Throwable $exception) {
-            return $this->error($exception->getMessage());
+        } catch (Exception $exception) {
+            return $this->error($exception->getMessage(), 500);
         }
     }
 }

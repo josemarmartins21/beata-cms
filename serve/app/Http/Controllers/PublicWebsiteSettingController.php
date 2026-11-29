@@ -3,13 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Http\Resources\Admin\PublicWebsiteSettingResource;
-use App\Models\WebsiteSetting;
+use App\Services\Contracts\WebsiteSettingInterface;
 use App\Traits\HttpResponse;
-use Illuminate\Support\Facades\Log;
+use Exception;
 
 class PublicWebsiteSettingController extends Controller
 {
     use HttpResponse;
+
+    public function __construct(private readonly WebsiteSettingInterface $websiteSettingService) {}
 
     /**
      * Handle the incoming request.
@@ -17,21 +19,15 @@ class PublicWebsiteSettingController extends Controller
     public function __invoke()
     {
         try {
-
-            $websiteSetting = WebsiteSetting::where('is_active', true)->first();
+            $websiteSetting = $this->websiteSettingService->publicActive();
 
             if (! $websiteSetting) {
-                return $this->error('No active website setting found.', 404);
+                return $this->error('Nenhuma configuração activa encontrada.', 404);
             }
 
             return $this->success($websiteSetting->toResource(PublicWebsiteSettingResource::class));
-
-        } catch (\Exception $e) {
-            Log::error('Error retrieving active website setting', [
-                'exception' => $e->getMessage(),
-            ]);
-
-            return $this->error('Erro ao recuperar as configurações do site. Por favor, tente novamente.');
+        } catch (Exception $exception) {
+            return $this->error($exception->getMessage(), 500);
         }
     }
 }

@@ -9,6 +9,7 @@ use App\Models\Page;
 use App\Models\PageSection;
 use App\Services\PageSectionService;
 use App\Traits\HttpResponse;
+use Exception;
 
 class PageSectionController extends Controller
 {
@@ -20,8 +21,8 @@ class PageSectionController extends Controller
     {
         try {
             return $this->success(PageSectionResource::collection($this->pageSectionService->index($page)));
-        } catch (\Throwable $exception) {
-            return $this->error($exception->getMessage());
+        } catch (Exception $exception) {
+            return $this->error($exception->getMessage(), 500);
         }
     }
 
@@ -38,8 +39,8 @@ class PageSectionController extends Controller
             $updatedSection = $this->pageSectionService->update($section, $request->validated());
 
             return $this->success(new PageSectionResource($updatedSection), 'Secção actualizada com sucesso.');
-        } catch (\Throwable $exception) {
-            return $this->error($exception->getMessage());
+        } catch (Exception $exception) {
+            return $this->error($exception->getMessage(), 500);
         }
     }
 
@@ -52,8 +53,8 @@ class PageSectionController extends Controller
             return $this->success(PageSectionResource::collection($sections), 'Secções reordenadas com sucesso.');
         } catch (\InvalidArgumentException $exception) {
             return $this->error($exception->getMessage(), 422);
-        } catch (\Throwable $exception) {
-            return $this->error($exception->getMessage());
+        } catch (Exception $exception) {
+            return $this->error($exception->getMessage(), 500);
         }
     }
 }
