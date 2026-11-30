@@ -2,8 +2,6 @@
 
 namespace App\Providers;
 
-use App\Models\BusinessHour;
-use App\Policies\BusinessHourPolicy;
 use App\Services\BusinessHourService;
 use App\Services\Contracts\BusinessHourInterface;
 use App\Services\Contracts\PageInterface;

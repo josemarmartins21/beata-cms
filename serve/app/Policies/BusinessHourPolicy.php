@@ -3,7 +3,6 @@
 namespace App\Policies;
 
 use App\Models\BusinessHour;
-use App\Models\Role;
 use App\Models\User;
 
 class BusinessHourPolicy
@@ -21,19 +20,15 @@ class BusinessHourPolicy
     }
 
     /**
-     * Determine whether the user can view the model.
-     */
-    public function view(User $user, BusinessHour $businessHour): bool
-    {
-        return false;
-    }
-
-    /**
      * Determine whether the user can create models.
      */
     public function create(User $user): bool
     {
-        return false;
+        if ($user->hasPermissionTo('business-hours.create')) {
+                return true;
+            }
+
+            return false;
     }
 
     /**
@@ -41,6 +36,10 @@ class BusinessHourPolicy
      */
     public function update(User $user, BusinessHour $businessHour): bool
     {
+        if ($user->hasPermissionTo('business-hours.update')) {
+            return true;
+        }
+
         return false;
     }
 
@@ -49,22 +48,10 @@ class BusinessHourPolicy
      */
     public function delete(User $user, BusinessHour $businessHour): bool
     {
-        return false;
-    }
+        if ($user->hasPermissionTo('business-hours.delete')) {
+            return true;
+        }
 
-    /**
-     * Determine whether the user can restore the model.
-     */
-    public function restore(User $user, BusinessHour $businessHour): bool
-    {
-        return false;
-    }
-
-    /**
-     * Determine whether the user can permanently delete the model.
-     */
-    public function forceDelete(User $user, BusinessHour $businessHour): bool
-    {
         return false;
     }
 }

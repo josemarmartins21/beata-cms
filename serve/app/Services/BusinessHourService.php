@@ -36,30 +36,6 @@ class BusinessHourService implements BusinessHourInterface
     }
 
         
-    public function store($data = []): void
-    {
-        try {
-
-            $this->validateBusinessHours($data['opens_at'], $data['closes_at']);
-
-            BusinessHour::query()->updateOrCreate([
-                'day_of_week' => $data['day_of_week']
-            ], [
-                'opens_at' => $data['opens_at'],
-                'closes_at' => $data['closes_at']
-            ]);
-        } catch (InvalidBusinessHoursException $th) {
-            throw $th;
-        
-        } catch (\Throwable $th) {
-            Log::error('BusinessHourService - store method failed', [
-                'message' => $th->getMessage(),
-            ]);
-
-            throw new \Exception('Erro ao salvar horas de funcionamento. Por favor, tente novamente'); 
-        } 
-    }
-
     public function update($data = [], BusinessHour $businessHour): void
     {
         try {
@@ -88,21 +64,6 @@ class BusinessHourService implements BusinessHourInterface
     {
          if ($this->businessHourValidator->validate($opensAt, $closesAt) === false) {
             throw new InvalidBusinessHoursException();
-        }
-    }
-
-    public function delete(BusinessHour $businessHour): void
-    {
-        try {
-
-            $businessHour->deleteOrFail();
-
-        } catch (\Throwable $th) {
-            Log::error('BusinessHourService - delete method failed', [
-                'message' => $th->getMessage(),
-            ]);
-
-            throw new \Exception('Erro ao deletar horas de funcionamento. Por favor, tente novamente'); 
         }
     }
 }
