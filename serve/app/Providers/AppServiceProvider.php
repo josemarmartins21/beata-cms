@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\User;
 use App\Services\BusinessHourService;
 use App\Services\Contracts\BusinessHourInterface;
 use App\Services\Contracts\PageInterface;
@@ -39,8 +40,12 @@ class AppServiceProvider extends ServiceProvider
             return config('app.frontend_url')."/password-reset/$token?email={$notifiable->getEmailForPasswordReset()}";
         });
 
-        Gate::before(function ($user, $ability) {
+        Gate::before(function ($user) {
             return $user->hasRole('Super Administrador') ? true : null;
+        });
+
+        Gate::define('admin', function (User $user) {
+            return $user->hasRole('Administrador');
         });
 
     }

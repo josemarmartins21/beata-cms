@@ -8,11 +8,12 @@ use App\Http\Resources\Admin\WebsiteSettingResource;
 use App\Models\WebsiteSetting;
 use App\Services\Contracts\WebsiteSettingInterface;
 use App\Traits\HttpResponse;
+use App\Traits\PermissionChecker;
 use Exception;
 
 class WebsiteSettingController extends Controller
 {
-    use HttpResponse;
+    use HttpResponse, PermissionChecker;
 
     public function __construct(
         private readonly WebsiteSettingInterface $websiteSettingService
@@ -24,6 +25,7 @@ class WebsiteSettingController extends Controller
     public function index()
     {
         try {
+            $this->checkPermission('viewAny', WebsiteSetting::class);
 
             $websiteSettings = $this->websiteSettingService->index();
 
@@ -42,6 +44,7 @@ class WebsiteSettingController extends Controller
     public function store(StoreWebsiteSettingRequest $request)
     {
         try {
+            $this->checkPermission('create', WebsiteSetting::class);
 
             $websiteSetting = $this->websiteSettingService->store($request->validated());
 
@@ -62,6 +65,7 @@ class WebsiteSettingController extends Controller
     public function show(WebsiteSetting $websiteSetting)
     {
         try {
+            $this->checkPermission('view', WebsiteSetting::class);
 
             return $this->success(
                 $websiteSetting->toResource(WebsiteSettingResource::class),
@@ -79,6 +83,7 @@ class WebsiteSettingController extends Controller
     public function update(UpdateWebsiteSettingRequest $request, WebsiteSetting $websiteSetting)
     {
         try {
+            $this->checkPermission('update', WebsiteSetting::class);
 
             $updatedWebsiteSetting = $this->websiteSettingService->update($request->validated(), $websiteSetting);
 
@@ -98,6 +103,7 @@ class WebsiteSettingController extends Controller
     public function destroy(WebsiteSetting $websiteSetting)
     {
         try {
+            $this->checkPermission('delete', WebsiteSetting::class);
 
             $this->websiteSettingService->delete($websiteSetting);
 

@@ -35,21 +35,23 @@ Route::prefix('admin')->middleware('auth:sanctum')->group(function () {
 
     Route::resource('business-hours', BusinessHourController::class)->except(['show', 'create', 'edit']);
 
-    Route::get('roles', [RoleController::class, 'index']);
-    Route::get('roles/{role}', [RoleController::class, 'show']);
-    Route::get('permissions', [PermissionController::class, 'index']);
+    Route::middleware('can:admin')->group(function () {
+        Route::get('roles', [RoleController::class, 'index']);
+        Route::get('roles/{role}', [RoleController::class, 'show']);
+        Route::get('permissions', [PermissionController::class, 'index']);
 
-    Route::put('users/{user}/roles/administrator', [RoleController::class, 'promote']);
-    Route::put('users/{user}/roles/{role}', [RoleController::class, 'assign']);
-    Route::delete('users/{user}/roles/{role}', [RoleController::class, 'remove']);
+        Route::put('users/{user}/roles/administrator', [RoleController::class, 'promote']);
+        Route::put('users/{user}/roles/{role}', [RoleController::class, 'assign']);
+        Route::delete('users/{user}/roles/{role}', [RoleController::class, 'remove']);
 
-    Route::put('users/{user}/permissions/{permission}', [PermissionController::class, 'assignDirect']);
-    Route::delete('users/{user}/permissions/{permission}', [PermissionController::class, 'removeDirect']);
+        Route::put('users/{user}/permissions/{permission}', [PermissionController::class, 'assignDirect']);
+        Route::delete('users/{user}/permissions/{permission}', [PermissionController::class, 'removeDirect']);
 
-    Route::put('roles/{role}/permissions/{permission}', [RoleController::class, 'assignPermission']);
-    Route::delete('roles/{role}/permissions/{permission}', [RoleController::class, 'removePermission']);
+        Route::put('roles/{role}/permissions/{permission}', [RoleController::class, 'assignPermission']);
+        Route::delete('roles/{role}/permissions/{permission}', [RoleController::class, 'removePermission']);
 
-    Route::get('users/{user}/permissions', [PermissionController::class, 'effective']);
+        Route::get('users/{user}/permissions', [PermissionController::class, 'effective']);
+    });
 });
 
 Route::prefix('public')->group(function () {

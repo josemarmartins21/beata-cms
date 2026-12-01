@@ -9,11 +9,12 @@ use App\Models\Page;
 use App\Models\PageSection;
 use App\Services\PageSectionService;
 use App\Traits\HttpResponse;
+use App\Traits\PermissionChecker;
 use Exception;
 
 class TogglePageSectionStatusController extends Controller
 {
-    use HttpResponse;
+    use HttpResponse, PermissionChecker;
 
     public function __construct(
         private readonly PageSectionService $pageSectionService
@@ -24,6 +25,8 @@ class TogglePageSectionStatusController extends Controller
         abort_unless($section->page_id === $page->id, 404);
 
         try {
+            $this->checkPermission('changeStatus', PageSection::class);
+
             $updatedSection = $this->pageSectionService->setVisibility(
                 $page,
                 $section,

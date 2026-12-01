@@ -6,11 +6,12 @@ use App\Http\Resources\Admin\WebsiteSettingResource;
 use App\Models\WebsiteSetting;
 use App\Services\Contracts\WebsiteSettingInterface;
 use App\Traits\HttpResponse;
+use App\Traits\PermissionChecker;
 use Exception;
 
 class ToggleWebsiteSettingStatusController extends Controller
 {
-    use HttpResponse;
+    use HttpResponse, PermissionChecker;
 
     public function __construct(
         private readonly WebsiteSettingInterface $websiteSettingService
@@ -19,6 +20,8 @@ class ToggleWebsiteSettingStatusController extends Controller
     public function __invoke(WebsiteSetting $websiteSetting)
     {
         try {
+            $this->checkPermission('changeStatus', WebsiteSetting::class);
+
             $updatedWebsiteSetting = $this->websiteSettingService->active($websiteSetting);
 
             return $this->success(

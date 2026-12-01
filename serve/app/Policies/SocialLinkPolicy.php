@@ -12,7 +12,7 @@ class SocialLinkPolicy
      */
     public function viewAny(User $user): bool
     {
-        return $this->canManageSocialLinks($user);
+        return $user->hasPermissionTo('social-links.view');
     }
 
     /**
@@ -20,7 +20,7 @@ class SocialLinkPolicy
      */
     public function view(User $user, SocialLink $socialLink): bool
     {
-        return $this->canManageSocialLinks($user);
+        return $user->hasPermissionTo('social-links.view');
     }
 
     /**
@@ -28,7 +28,7 @@ class SocialLinkPolicy
      */
     public function create(User $user): bool
     {
-        return $this->canManageSocialLinks($user);
+        return $user->hasPermissionTo('social-links.create');
     }
 
     /**
@@ -36,7 +36,7 @@ class SocialLinkPolicy
      */
     public function update(User $user, SocialLink $socialLink): bool
     {
-        return $this->canManageSocialLinks($user);
+        return $user->hasPermissionTo('social-links.update');
     }
 
     /**
@@ -44,27 +44,14 @@ class SocialLinkPolicy
      */
     public function delete(User $user, SocialLink $socialLink): bool
     {
-        return $this->canManageSocialLinks($user);
+        return $user->hasPermissionTo('social-links.delete');
     }
 
     /**
-     * Determine whether the user can restore the model.
+     * Determine whether the user can change the model visibility.
      */
-    public function restore(User $user, SocialLink $socialLink): bool
+    public function changeStatus(User $user): bool
     {
-        return false;
-    }
-
-    /**
-     * Determine whether the user can permanently delete the model.
-     */
-    public function forceDelete(User $user, SocialLink $socialLink): bool
-    {
-        return false;
-    }
-
-    private function canManageSocialLinks(User $user): bool
-    {
-        return $user->hasAnyRole(['Administrador', 'Gerente']);
+        return $user->hasPermissionTo('social-links.toggle');
     }
 }

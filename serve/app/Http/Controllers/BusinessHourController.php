@@ -23,7 +23,7 @@ class BusinessHourController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(): JsonResponse | array
+    public function index(): JsonResponse|array
     {
         try {
 
@@ -48,12 +48,11 @@ class BusinessHourController extends Controller
         try {
 
             $this->checkPermission('update', BusinessHour::class);
+
             $this->businessHourService->update($request->validated(), $businessHour);
 
             return $this->success($businessHour->toResource(BusinessHourResource::class), 'Actualização de horário de funcionamento bem sucedida!');
 
-        } catch (InvalidBusinessHoursException $exception) {
-            return $this->error($exception->getMessage(), 422);
         } catch (Exception $exception) {
             return $this->error($exception->getMessage(), 500);
         }

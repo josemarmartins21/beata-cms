@@ -2,7 +2,6 @@
 
 namespace App\Policies;
 
-use App\Models\PageSection;
 use App\Models\User;
 
 class PageSectionPolicy
@@ -12,54 +11,42 @@ class PageSectionPolicy
      */
     public function viewAny(User $user): bool
     {
+        if ($user->hasPermissionTo('sections.view')) {
+            return true;
+        }
+
         return false;
     }
 
     /**
      * Determine whether the user can view the model.
      */
-    public function view(User $user, PageSection $pageSection): bool
+    public function view(User $user): bool
     {
-        return false;
-    }
-
-    /**
-     * Determine whether the user can create models.
-     */
-    public function create(User $user): bool
-    {
-        return false;
+        return $user->hasPermissionTo('sections.view');
     }
 
     /**
      * Determine whether the user can update the model.
      */
-    public function update(User $user, PageSection $pageSection): bool
+    public function update(User $user): bool
     {
-        return false;
+        return $user->hasPermissionTo('sections.update');
     }
 
     /**
-     * Determine whether the user can delete the model.
+     * Determine whether the user can Change model visibility.
      */
-    public function delete(User $user, PageSection $pageSection): bool
+    public function changeStatus(User $user): bool
     {
-        return false;
+        return $user->hasPermissionTo('sections.toggle');
     }
 
     /**
-     * Determine whether the user can restore the model.
+     * Determine whether the user can Change model visibility.
      */
-    public function restore(User $user, PageSection $pageSection): bool
+    public function reorder(User $user): bool
     {
-        return false;
-    }
-
-    /**
-     * Determine whether the user can permanently delete the model.
-     */
-    public function forceDelete(User $user, PageSection $pageSection): bool
-    {
-        return false;
+        return $user->hasPermissionTo('sections.reorder');
     }
 }
