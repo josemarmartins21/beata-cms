@@ -12,15 +12,15 @@ class WebsiteSettingPolicy
      */
     public function viewAny(User $user): bool
     {
-        return false;
+        return $user->hasPermissionTo('website.view');
     }
 
     /**
      * Determine whether the user can view the model.
      */
-    public function view(User $user, WebsiteSetting $websiteSetting): bool
+    public function view(User $user): bool
     {
-        return false;
+        return $user->hasPermissionTo('website.view');
     }
 
     /**
@@ -28,23 +28,23 @@ class WebsiteSettingPolicy
      */
     public function create(User $user): bool
     {
-        return false;
+        return $user->hasPermissionTo('website.create');
     }
 
     /**
      * Determine whether the user can update the model.
      */
-    public function update(User $user, WebsiteSetting $websiteSetting): bool
+    public function update(User $user): bool
     {
-        return false;
+        return $user->hasPermissionTo('website.update');
     }
 
     /**
      * Determine whether the user can delete the model.
      */
-    public function delete(User $user, WebsiteSetting $websiteSetting): bool
+    public function delete(User $user): bool
     {
-        return false;
+        return $user->hasPermissionTo('website.delete');
     }
 
     /**
@@ -52,7 +52,7 @@ class WebsiteSettingPolicy
      */
     public function restore(User $user, WebsiteSetting $websiteSetting): bool
     {
-        return false;
+        return $user->hasPermissionTo('website.delete');
     }
 
     /**
@@ -60,6 +60,11 @@ class WebsiteSettingPolicy
      */
     public function forceDelete(User $user, WebsiteSetting $websiteSetting): bool
     {
-        return false;
+        return $user->hasPermissionTo('website.delete');
+    }
+
+    public function changeStatus(User $user): bool
+    {
+        return $user->hasPermissionTo('website.toggle');
     }
 }

@@ -19,4 +19,7 @@ interface SocialLinkInterface
     public function delete(SocialLink $socialLink): void;
 
     public function toggle(SocialLink $socialLink): SocialLink;
+
+    /** @return Collection<int, SocialLink> */
+    public function publicIndex(): Collection;
 }

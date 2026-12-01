@@ -2,7 +2,7 @@
 
 **Secção:** Administração e Segurança  
 **Versão:** 1.2.0  
-**Estado:** Em planeamento
+**Estado:** Planejado
 
 ## 1. Dependências
 

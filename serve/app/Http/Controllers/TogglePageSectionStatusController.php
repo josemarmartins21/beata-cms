@@ -7,13 +7,14 @@ use App\Http\Requests\UpdatePageSectionVisibilityRequest;
 use App\Http\Resources\Admin\PageSectionResource;
 use App\Models\Page;
 use App\Models\PageSection;
-use App\Models\WebsiteSetting;
 use App\Services\PageSectionService;
 use App\Traits\HttpResponse;
+use App\Traits\PermissionChecker;
+use Exception;
 
 class TogglePageSectionStatusController extends Controller
 {
-    use HttpResponse;
+    use HttpResponse, PermissionChecker;
 
     public function __construct(
         private readonly PageSectionService $pageSectionService
@@ -24,6 +25,8 @@ class TogglePageSectionStatusController extends Controller
         abort_unless($section->page_id === $page->id, 404);
 
         try {
+            $this->checkPermission('changeStatus', PageSection::class);
+
             $updatedSection = $this->pageSectionService->setVisibility(
                 $page,
                 $section,
@@ -38,8 +41,8 @@ class TogglePageSectionStatusController extends Controller
 
         } catch (InvalidStatusForDeactivationOfLastPageSectionException $exception) {
             return $this->error($exception->getMessage(), 422);
-        } catch (\Throwable $exception) {
-            return $this->error($exception->getMessage());
+        } catch (Exception $exception) {
+            return $this->error($exception->getMessage(), 500);
         }
     }
 }

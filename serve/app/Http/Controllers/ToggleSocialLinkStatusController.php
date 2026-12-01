@@ -6,6 +6,7 @@ use App\Http\Resources\Admin\SocialLinkResource;
 use App\Models\SocialLink;
 use App\Services\Contracts\SocialLinkInterface;
 use App\Traits\HttpResponse;
+use Exception;
 
 class ToggleSocialLinkStatusController extends Controller
 {
@@ -26,7 +27,7 @@ class ToggleSocialLinkStatusController extends Controller
                 new SocialLinkResource($updatedSocialLink),
                 $message
             );
-        } catch (\Throwable $exception) {
+        } catch (Exception $exception) {
             return $this->error($exception->getMessage(), 500);
         }
     }

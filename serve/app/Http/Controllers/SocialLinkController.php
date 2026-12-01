@@ -8,10 +8,12 @@ use App\Http\Resources\Admin\SocialLinkResource;
 use App\Models\SocialLink;
 use App\Services\Contracts\SocialLinkInterface;
 use App\Traits\HttpResponse;
+use App\Traits\PermissionChecker;
+use Exception;
 
 class SocialLinkController extends Controller
 {
-    use HttpResponse;
+    use HttpResponse, PermissionChecker;
 
     public function __construct(private readonly SocialLinkInterface $socialLinkService) {}
 
@@ -21,9 +23,11 @@ class SocialLinkController extends Controller
     public function index()
     {
         try {
+            $this->checkPermission('viewAny', SocialLink::class);
+
             return $this->success(SocialLinkResource::collection($this->socialLinkService->index()));
-        } catch (\Throwable $exception) {
-            return $this->error($exception->getMessage());
+        } catch (Exception $exception) {
+            return $this->error($exception->getMessage(), 500);
         }
     }
 
@@ -36,8 +40,8 @@ class SocialLinkController extends Controller
             $socialLink = $this->socialLinkService->store($request->validated());
 
             return $this->success(new SocialLinkResource($socialLink), 'Link de rede social criado com sucesso.', 201);
-        } catch (\Throwable $exception) {
-            return $this->error($exception->getMessage());
+        } catch (Exception $exception) {
+            return $this->error($exception->getMessage(), 500);
         }
     }
 
@@ -50,8 +54,8 @@ class SocialLinkController extends Controller
             $socialLink = $this->socialLinkService->update($request->validated(), $socialLink);
 
             return $this->success(new SocialLinkResource($socialLink), 'Link de rede social actualizado com sucesso.');
-        } catch (\Throwable $exception) {
-            return $this->error($exception->getMessage());
+        } catch (Exception $exception) {
+            return $this->error($exception->getMessage(), 500);
         }
     }
 
@@ -64,8 +68,8 @@ class SocialLinkController extends Controller
             $this->socialLinkService->delete($socialLink);
 
             return $this->success([], 'Link de rede social excluído com sucesso.');
-        } catch (\Throwable $exception) {
-            return $this->error($exception->getMessage());
+        } catch (Exception $exception) {
+            return $this->error($exception->getMessage(), 500);
         }
     }
 }

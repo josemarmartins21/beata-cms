@@ -22,6 +22,24 @@ class SocialLinkService implements SocialLinkInterface
         }
     }
 
+    /** @return Collection<int, SocialLink> */
+    public function publicIndex(): Collection
+    {
+        try {
+            return SocialLink::query()
+                ->select(['platform', 'url'])
+                ->where('is_active', true)
+                ->get();
+        } catch (\Throwable $exception) {
+            Log::error('SocialLinkService - publicIndex method failed', [
+                'message' => $exception->getMessage(),
+                'trace' => $exception->getTraceAsString(),
+            ]);
+
+            throw new \Exception('Erro ao recuperar links de redes sociais. Tente novamente.', previous: $exception);
+        }
+    }
+
     /** @param array<string, mixed> $data */
     public function store(array $data): SocialLink
     {
@@ -41,7 +59,7 @@ class SocialLinkService implements SocialLinkInterface
             $socialLink->updateOrFail($data);
 
             return $socialLink->refresh();
-            
+
         } catch (\Throwable $exception) {
             Log::error('SocialLinkService - update method failed', ['message' => $exception->getMessage()]);
 

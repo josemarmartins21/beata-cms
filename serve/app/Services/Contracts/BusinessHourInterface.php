@@ -14,14 +14,6 @@ interface BusinessHourInterface
     public function index();
 
     /**
-     * Store a new business hour.
-     *
-     * @param array $data
-     * @return void
-     */
-    public function store($data = []): void;
-
-    /**
      * Update an existing business hour.
      *
      * @param array $data
@@ -29,12 +21,4 @@ interface BusinessHourInterface
      * @return void
      */
     public function update($data = [], BusinessHour $businessHour): void;
-
-    /**
-     * Delete a business hour.
-     *
-     * @param \App\Models\BusinessHour $businessHour
-     * @return void
-     */
-    public function delete(BusinessHour $businessHour): void;
 }
