@@ -8,10 +8,12 @@ use App\Services\Contracts\BusinessHourInterface;
 use App\Services\Contracts\PageInterface;
 use App\Services\Contracts\RolePermissionInterface;
 use App\Services\Contracts\SocialLinkInterface;
+use App\Services\Contracts\UserInterface;
 use App\Services\Contracts\WebsiteSettingInterface;
 use App\Services\PageService;
 use App\Services\RolePermissionService;
 use App\Services\SocialLinkService;
+use App\Services\UserService;
 use App\Services\WebsiteSettingService;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Support\Facades\Gate;
@@ -29,6 +31,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(SocialLinkInterface::class, SocialLinkService::class);
         $this->app->bind(WebsiteSettingInterface::class, WebsiteSettingService::class);
         $this->app->bind(RolePermissionInterface::class, RolePermissionService::class);
+        $this->app->bind(UserInterface::class, UserService::class);
     }
 
     /**

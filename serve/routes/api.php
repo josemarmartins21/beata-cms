@@ -13,12 +13,16 @@ use App\Http\Controllers\TogglePageSectionStatusController;
 use App\Http\Controllers\TogglePageStatusController;
 use App\Http\Controllers\ToggleSocialLinkStatusController;
 use App\Http\Controllers\ToggleWebsiteSettingStatusController;
+use App\Http\Controllers\Users\UserController;
 use App\Http\Controllers\WebsiteSettingController;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('admin')->middleware('auth:sanctum')->group(function () {
-    Route::resource('social-links', SocialLinkController::class);
+    
+    Route::resource('users', UserController::class)->except(['edit', 'create']);
+
+    Route::resource('social-links', SocialLinkController::class)->except(['create', 'edit']);
     Route::patch('social-links/{socialLink}/toggle', ToggleSocialLinkStatusController::class);
 
     Route::resource('pages', PageController::class)->only(['index', 'show', 'update']);
