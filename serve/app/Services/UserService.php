@@ -28,4 +28,21 @@ class UserService implements UserInterface
             throw new Exception('Erro ao buscar usuários. Por favor, tente novamente.', 500);
         }
     }
+
+    /** @param array<string, mixed> $data */
+    public function update(array $data, User $user): User
+    {
+        try {
+            $user->updateOrFail($data);
+
+            return $user->refresh()->load('roles');
+        } catch (\Throwable $exception) {
+            Log::error('UserService - update method failed', [
+                'user_id' => $user->getKey(),
+                'message' => $exception->getMessage(),
+            ]);
+
+            throw new Exception('Erro ao atualizar usuário. Tente novamente.', 500, $exception);
+        }
+    }
 }

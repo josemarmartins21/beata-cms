@@ -2,6 +2,7 @@
 
 namespace App\Services\Contracts;
 
+use App\Models\User;
 use Exception;
 
 interface UserInterface
@@ -12,4 +13,13 @@ interface UserInterface
      * @throws Exception
      */
     public function index(?string $name = null);
+
+    /**
+     * Update a user's attributes.
+     *
+     * @param  array<string, mixed>  $data
+     *
+     * @throws Exception
+     */
+    public function update(array $data, User $user): User;
 }
