@@ -22,4 +22,6 @@ interface UserInterface
      * @throws Exception
      */
     public function update(array $data, User $user): User;
+
+    public function toggle(User $user): User;
 }

@@ -125,9 +125,10 @@ class UserController extends Controller
                 return $this->error('Não é possível excluir um usuário com o papel de Super Administrador.', 403);
             }
 
-            $user->deleteOrFail();
+            $deleted = $user->deleteOrFail();
 
             return $this->success(
+                ['status' => $deleted],
                 null,
                 204,
             );

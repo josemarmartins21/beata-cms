@@ -12,7 +12,7 @@ class AuthenticationTest extends TestCase
 
     public function test_users_can_authenticate_using_the_login_screen(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['status' => true]);
 
         $response = $this->post('/login', [
             'email' => $user->email,
@@ -25,7 +25,7 @@ class AuthenticationTest extends TestCase
 
     public function test_users_can_not_authenticate_with_invalid_password(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['status' => true]);
 
         $this->post('/login', [
             'email' => $user->email,
@@ -35,9 +35,23 @@ class AuthenticationTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_inactive_users_can_not_authenticate(): void
+    {
+        foreach ([false, null] as $status) {
+            $user = User::factory()->create(['status' => $status]);
+
+            $this->post('/login', [
+                'email' => $user->email,
+                'password' => 'password',
+            ])->assertSessionHasErrors('email');
+
+            $this->assertGuest();
+        }
+    }
+
     public function test_users_can_logout(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['status' => true]);
 
         $response = $this->actingAs($user)->post('/logout');
 

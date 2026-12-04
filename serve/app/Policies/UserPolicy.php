@@ -3,6 +3,7 @@
 namespace App\Policies;
 
 use App\Models\User;
+use Illuminate\Support\Facades\Auth;
 
 class UserPolicy
 {
@@ -19,7 +20,7 @@ class UserPolicy
      */
     public function view(User $user): bool
     {
-        return $user->hasPermissionTo('users.view');
+        return $user->hasPermissionTo('users.view') || Auth::user()->id === $user->id;
     }
 
     /**
@@ -36,6 +37,14 @@ class UserPolicy
     public function update(User $user): bool
     {
         return $user->hasPermissionTo('users.update');
+    }
+
+    /**
+     * Determine whether the user can change a user's status.
+     */
+    public function changeStatus(User $user): bool
+    {
+        return $user->hasPermissionTo('users.toggle');
     }
 
     /**

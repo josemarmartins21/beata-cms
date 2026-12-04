@@ -12,6 +12,7 @@ use App\Http\Controllers\SocialLinkController;
 use App\Http\Controllers\TogglePageSectionStatusController;
 use App\Http\Controllers\TogglePageStatusController;
 use App\Http\Controllers\ToggleSocialLinkStatusController;
+use App\Http\Controllers\ToggleUserStatusController;
 use App\Http\Controllers\ToggleWebsiteSettingStatusController;
 use App\Http\Controllers\Users\UserController;
 use App\Http\Controllers\WebsiteSettingController;
@@ -19,8 +20,9 @@ use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('admin')->middleware('auth:sanctum')->group(function () {
-    
+
     Route::resource('users', UserController::class)->except(['edit', 'create']);
+    Route::patch('users/{user}/toggle', ToggleUserStatusController::class);
 
     Route::resource('social-links', SocialLinkController::class)->except(['create', 'edit']);
     Route::patch('social-links/{socialLink}/toggle', ToggleSocialLinkStatusController::class);
@@ -64,7 +66,7 @@ Route::prefix('public')->group(function () {
     Route::get('website-settings', PublicWebsiteSettingController::class);
     Route::get('social-links', PublicSocialLinkController::class);
 
-    Route::get('users', function() {
+    Route::get('users', function () {
         return User::with('roles', 'permissions')->get();
     });
 });

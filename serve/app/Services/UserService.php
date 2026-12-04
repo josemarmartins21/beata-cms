@@ -45,4 +45,20 @@ class UserService implements UserInterface
             throw new Exception('Erro ao atualizar usuário. Tente novamente.', 500, $exception);
         }
     }
+
+    public function toggle(User $user): User
+    {
+        try {
+            $user->updateOrFail(['status' => ! (bool) $user->status]);
+
+            return $user->refresh()->load('roles');
+        } catch (\Throwable $exception) {
+            Log::error('UserService - toggle method failed', [
+                'user_id' => $user->getKey(),
+                'message' => $exception->getMessage(),
+            ]);
+
+            throw new Exception('Erro ao alterar o status do usuário. Tente novamente.', 500, $exception);
+        }
+    }
 }

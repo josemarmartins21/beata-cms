@@ -20,6 +20,14 @@ class User extends Authenticatable
     /** @use HasFactory<Database\Factories\UserFactory> */
     use HasApiTokens, HasFactory, HasRoles, HasUuids, Notifiable;
 
+    /**
+     * The "booted" method of the model.
+     */
+    protected static function booted(): void
+    {
+        static::deleting(function (User $user) {});
+    }
+
     public function createdPages(): HasMany
     {
         return $this->hasMany(Page::class, 'created_by');
@@ -70,6 +78,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'status' => 'boolean',
         ];
     }
 }
