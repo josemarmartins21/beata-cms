@@ -11,7 +11,7 @@ Este documento descreve os contratos observáveis na implementação Laravel ana
 - Prefixo público: `/api/public`.
 - As rotas de sessão e recuperação de palavra-passe de `routes/auth.php` **não** têm `/api`: por exemplo, `POST {APP_URL}/login`.
 - O endpoint CSRF do Sanctum é `GET {APP_URL}/sanctum/csrf-cookie`.
-- `php artisan route:list` registou 45 rotas em `/api` (40 administrativas e 5 públicas). O inventário geral apresentou 57 rotas, incluindo autenticação, CSRF, armazenamento, health check e rota do pacote Boost. As rotas auxiliares não constituem endpoints de negócio documentados neste contrato.
+- `php artisan route:list` regista actualmente 49 rotas em `/api` (44 administrativas e 5 públicas). O total geral depende das rotas auxiliares dos pacotes instalados; rotas de autenticação, CSRF, armazenamento, health check e Boost não constituem endpoints de negócio documentados neste contrato.
 
 ### Formato, headers e conteúdo
 
@@ -40,7 +40,7 @@ O conteúdo de `data` varia entre objecto, array, lista e `null`. Recursos seria
 - Para endpoints autenticados por sessão, o browser envia os cookies de sessão e XSRF; em chamadas cross-origin usar `credentials: 'include'`.
 - Em pedidos stateful que alteram dados, enviar `X-XSRF-TOKEN` com o valor do cookie `XSRF-TOKEN` (URL-decoded). Obter/renovar o cookie primeiro em `/sanctum/csrf-cookie`.
 - A configuração CORS aceita credenciais, todos os métodos/headers e a origem `FRONTEND_URL` (fallback `http://localhost:3000`). A origem efectiva depende do ambiente.
-- Upload de ficheiro, se tentado, requer `multipart/form-data`; não definir manualmente o boundary. O backend aceita a validação do campo `logo`, mas o seu armazenamento não está confirmado, conforme a secção de inconsistências.
+- Upload de ficheiro, se tentado, requer `multipart/form-data`; não definir manualmente o boundary. O backend aceita a validação do campo `logo`, mas o seu armazenamento não está confirmado, conforme os itens de atenção.
 
 ### Autenticação, sessão e CSRF
 
@@ -58,7 +58,7 @@ Não foram encontrados parâmetros de paginação, filtros ou ordenação nas ro
 - `403`: o middleware `can:admin` pode responder 403. As verificações `PermissionChecker` lançam uma excepção com código 403, mas vários controllers capturam `Exception` e convertem-na em 500; não se deve pressupor 403 nesses endpoints.
 - `404`: binding de modelo não encontrado e alguns casos explicitamente tratados, como slug público inexistente. O vínculo incorrecto entre página/secção retorna 404 em update/toggle; no `show` há uma conversão inconsistente que pode produzir 500.
 - `409`: não foi encontrado tratamento explícito de conflito HTTP 409.
-- `422`: validação de Form Request segue o formato padrão Laravel `{message, errors}`. Regras de negócio seleccionadas também usam o envelope próprio e 422. Outros erros de regra podem ser convertidos para 500.
+- `422`: falhas de validação HTTP (por Form Request ou `$request->validate()`) seguem o formato padrão Laravel `{message, errors}`. Regras de negócio seleccionadas também usam o envelope próprio e 422. Outros erros de service podem ser convertidos para 500.
 - `500`: vários controllers capturam excepções e devolvem a mensagem da excepção. O detalhe exacto depende da excepção e pode expor mensagens internas.
 - `204`: respostas sem corpo (login, registo e logout). O controller de eliminação de Website Setting tenta devolver JSON com status 204; clientes não devem depender de corpo numa resposta 204.
 
@@ -68,22 +68,22 @@ Não foram encontrados parâmetros de paginação, filtros ou ordenação nas ro
 
 Todas as rotas abaixo são relativas a `{APP_URL}`. Nos exemplos, `BASE` significa `{APP_URL}` e `API` significa `{APP_URL}/api`. Os exemplos são JSON realistas, não capturas de uma base de dados. Campos de auditoria e timestamps são gerados pelo backend.
 
-Todos os IDs de `Page`, `PageSection`, `SocialLink`, `WebsiteSetting`, `BusinessHour` e `User` usados nas rotas são UUID segundo os modelos/migrations. `Role` e `Permission` usam IDs inteiros. Não há endpoint que exponha um contrato geral de utilizador com Resource.
+Todos os IDs de `Page`, `PageSection`, `SocialLink`, `WebsiteSetting`, `BusinessHour` e `User` usados nas rotas são UUID segundo os modelos/migrations. `Role` e `Permission` usam IDs inteiros. As rotas administrativas de utilizadores usam `UserResource`; a rota pública `/api/public/users` continua a devolver modelos directamente, sem esse Resource.
 
 ### 2.1. Autenticação e sessão
 
 Estas rotas estão registadas fora de `/api`; as rotas `guest` recusam utilizador já autenticado. `POST /logout` exige `auth:sanctum`.
 
-| Operação                | Método e URI                            | Nome                  | Controller                                      | Entrada e resultado confirmado                                                                                                                                                                                                                |
-| ----------------------- | --------------------------------------- | --------------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Inicializar CSRF        | `GET /sanctum/csrf-cookie`              | `sanctum.csrf-cookie` | Laravel Sanctum                                 | Sem payload; define cookies CSRF para o fluxo stateful.                                                                                                                                                                                       |
-| Registar                | `POST /register`                        | `register`            | `RegisteredUserController@store`                | `name` string obrigatório máx. 255; `email` email obrigatório, lowercase, máx. 255, único; `password` obrigatório e confirmado por `password_confirmation`, regras `Password::defaults()`. Resposta 204; regista sessão.                      |
-| Iniciar sessão          | `POST /login`                           | `login`               | `AuthenticatedSessionController@store`          | `email` string/email obrigatório; `password` string obrigatório. `remember` é lido como booleano, mas não tem regra explícita. Resposta 204. Limite de 5 tentativas por email/IP; falha de credenciais e rate limit lançam erro de validação. |
-| Pedir recuperação       | `POST /forgot-password`                 | `password.email`      | `PasswordResetLinkController@store`             | `email` obrigatório e válido. Sucesso: `{ "status": "..." }`; erro de broker convertido em validação.                                                                                                                                         |
-| Redefinir palavra-passe | `POST /reset-password`                  | `password.store`      | `NewPasswordController@store`                   | `token`, `email`, `password`, `password_confirmation`; password sujeita a `Password::defaults()`. Sucesso: `{ "status": "..." }`; falha do broker como erro de validação.                                                                     |
-| Verificar email         | `GET /verify-email/{id}/{hash}`         | `verification.verify` | `VerifyEmailController`                         | Exige `auth`, URL assinada válida e throttle `6/min`; redireciona para frontend. O formato de destino depende da configuração. A funcionalidade efectiva de verificação não está confirmada no Model `User`.                                  |
-| Reenviar verificação    | `POST /email/verification-notification` | `verification.send`   | `EmailVerificationNotificationController@store` | Exige `auth` e throttle `6/min`; sem campos de payload confirmados. Resposta depende do estado de verificação.                                                                                                                                |
-| Terminar sessão         | `POST /logout`                          | `logout`              | `AuthenticatedSessionController@destroy`        | Exige `auth:sanctum`; sem payload. Invalida sessão, regenera CSRF e responde 204.                                                                                                                                                             |
+| Operação                | Método e URI                            | Nome                  | Controller                                      | Entrada e resultado confirmado                                                                                                                                                                                                                                                                  |
+| ----------------------- | --------------------------------------- | --------------------- | ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Inicializar CSRF        | `GET /sanctum/csrf-cookie`              | `sanctum.csrf-cookie` | Laravel Sanctum                                 | Sem payload; define cookies CSRF para o fluxo stateful.                                                                                                                                                                                                                                         |
+| Registar                | `POST /register`                        | `register`            | `RegisteredUserController@store`                | `name` string obrigatório máx. 255; `email` email obrigatório, lowercase, máx. 255, único; `password` obrigatório e confirmado por `password_confirmation`, regras `Password::defaults()`. Resposta 204; status começa inactivo por default, portanto não cria sessão até a conta ser activada. |
+| Iniciar sessão          | `POST /login`                           | `login`               | `AuthenticatedSessionController@store`          | `email` string/email obrigatório; `password` string obrigatório; o usuário precisa ter `status = true` (`false` ou `null` falham como credenciais inválidas). `remember` é lido como booleano, mas não tem regra explícita. Resposta 204. Limite de 5 tentativas por email/IP.                  |
+| Pedir recuperação       | `POST /forgot-password`                 | `password.email`      | `PasswordResetLinkController@store`             | `email` obrigatório e válido. Sucesso: `{ "status": "..." }`; erro de broker convertido em validação.                                                                                                                                                                                           |
+| Redefinir palavra-passe | `POST /reset-password`                  | `password.store`      | `NewPasswordController@store`                   | `token`, `email`, `password`, `password_confirmation`; password sujeita a `Password::defaults()`. Sucesso: `{ "status": "..." }`; falha do broker como erro de validação.                                                                                                                       |
+| Verificar email         | `GET /verify-email/{id}/{hash}`         | `verification.verify` | `VerifyEmailController`                         | Exige `auth`, URL assinada válida e throttle `6/min`; redireciona para frontend. O formato de destino depende da configuração. A funcionalidade efectiva de verificação não está confirmada no Model `User`.                                                                                    |
+| Reenviar verificação    | `POST /email/verification-notification` | `verification.send`   | `EmailVerificationNotificationController@store` | Exige `auth` e throttle `6/min`; sem campos de payload confirmados. Resposta depende do estado de verificação.                                                                                                                                                                                  |
+| Terminar sessão         | `POST /logout`                          | `logout`              | `AuthenticatedSessionController@destroy`        | Exige `auth:sanctum`; sem payload. Invalida sessão, regenera CSRF e responde 204.                                                                                                                                                                                                               |
 
 Exemplo de login stateful:
 
@@ -229,10 +229,10 @@ Todas exigem sessão `auth:sanctum`. A policy define `social-links.view/create/u
 
 `GET` e `PUT/PATCH` exigem autenticação e `business-hours.view/update`. `BusinessHourPolicy` contém apenas essas capacidades. O Request de criação existe, mas o método `store` não existe no controller; o mesmo vale para `destroy`. Essas operações não são contratos funcionais.
 
-| Método e URI                                               | Nome                    | Controller/método               | Dados                                                                                                                                                                                                                                                                    |
-| ---------------------------------------------------------- | ----------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `GET /api/admin/business-hours`                            | `business-hours.index`  | `BusinessHourController@index`  | `business-hours.view`; lista completa, sem paginação.                                                                                                                                                                                                                    |
-| `PUT` ou `PATCH /api/admin/business-hours/{business_hour}` | `business-hours.update` | `BusinessHourController@update` | `business-hours.update`; `day_of_week` opcional inteiro 1–7 único; `opens_at` e `closes_at` opcionais nullable `HH:mm`, obrigatórios em conjunto quando um acompanha o outro; `closes_at` depois de `opens_at`. Ver problema de actualização parcial em Inconsistências. |
+| Método e URI                                               | Nome                    | Controller/método               | Dados                                                                                                                                                                                                                                                                  |
+| ---------------------------------------------------------- | ----------------------- | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/admin/business-hours`                            | `business-hours.index`  | `BusinessHourController@index`  | `business-hours.view`; lista completa, sem paginação.                                                                                                                                                                                                                  |
+| `PUT` ou `PATCH /api/admin/business-hours/{business_hour}` | `business-hours.update` | `BusinessHourController@update` | `business-hours.update`; `day_of_week` opcional inteiro 1–7 único; `opens_at` e `closes_at` opcionais nullable `HH:mm`, obrigatórios em conjunto quando um acompanha o outro; `closes_at` depois de `opens_at`. Ver limitação de payload parcial nos itens de atenção. |
 
 O Request de criação define `day_of_week` obrigatório inteiro de 1 a 7 e único; horas são opcionais/null, mas se uma for fornecida a outra também é requerida e `closes_at` deve ser posterior. O Resource devolve `day_of_week` como nome do dia em português (Domingo a Sábado), horários `HH:mm:ss` ou null, `created_by`, `updated_by`, timestamps. Esta representação é diferente da entrada numérica.
 
@@ -254,7 +254,20 @@ Todas as rotas exigem `auth:sanctum` **e** middleware `can:admin`. O Gate `admin
 | `DELETE /api/admin/roles/{role}/permissions/{permission}` | sem nome explícito | `RoleController@removePermission`   | `permissions.remove`; sem body; restrições adicionais do serviço.                                                                |
 | `GET /api/admin/users/{user}/permissions`                 | sem nome explícito | `PermissionController@effective`    | `permissions.view`; devolve permissões directas, herdadas (com cargo) e nomes efectivos.                                         |
 
-Todas as operações de atribuição/remoção têm body vazio; os IDs estão no path. A API não tem endpoint administrativo de listagem/criação/edição de utilizadores, nem endpoint de criação de cargos/permissões. O payload de `effective` tem as chaves `direct`, `inherited` e `effective`; cada item directo contém `id,name`, herdado contém `id,name,role`, e `effective` é lista de nomes.
+Todas as operações de atribuição/remoção têm body vazio; os IDs estão no path. A API não tem endpoint de criação de cargos/permissões. O payload de `effective` tem as chaves `direct`, `inherited` e `effective`; cada item directo contém `id,name`, herdado contém `id,name,role`, e `effective` é lista de nomes.
+
+### Gestão administrativa de utilizadores
+
+Estas rotas exigem `auth:sanctum` e a permissão indicada pela `UserPolicy`. Não estão dentro do grupo `can:admin`; o acesso é verificado pelas permissões `users.*`. O `Gate::before` concede bypass ao papel `Super Administrador`.
+
+| Método e URI                             | Nome               | Controller/método                        | Permissão e dados                                                                                                                                                                        |
+| ---------------------------------------- | ------------------ | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/admin/users`                   | `users.index`      | `UserController@index`                   | `users.view`; aceita filtro opcional `name` (string); devolve lista completa de `UserResource`, sem paginação.                                                                           |
+| `POST /api/admin/users`                  | `users.store`      | `UserController@store`                   | `users.create`; `name`, `email`, `password`, `password_confirmation` obrigatórios; `role` opcional. Resposta 201 com `UserResource`.                                                     |
+| `GET /api/admin/users/{user}`            | `users.show`       | `UserController@show`                    | `users.view`; UUID no path; devolve `UserResource`.                                                                                                                                      |
+| `PUT` ou `PATCH /api/admin/users/{user}` | `users.update`     | `UserController@update`                  | `users.update`; aceita `name` e `email` opcionais; o status não é editável por esta rota.                                                                                                |
+| `DELETE /api/admin/users/{user}`         | `users.destroy`    | `UserController@destroy`                 | `users.delete`; impede excluir utilizador com papel `Super Administrador` (403). O controller configura resposta 204; o frontend não deve depender de corpo.                             |
+| `PATCH /api/admin/users/{user}/toggle`   | sem nome explícito | `ToggleUserStatusController` (invokable) | `users.toggle`; sem body; inverte `status`. `null` é interpretado como inactivo. Responde `UserResource` com mensagem de activação/desactivação. O login actual não consulta este campo. |
 
 ### 2.7. Leitura pública
 
@@ -300,6 +313,11 @@ O Resource público de configurações contém `id,name,description,logo,phone,e
 | Website Settings  | Actualizar                | PUT/PATCH  | `/api/admin/website-settings/{website_setting}`                                                                | `website.update`                                                  |
 | Website Settings  | Eliminar                  | DELETE     | `/api/admin/website-settings/{website_setting}`                                                                | `website.delete`                                                  |
 | Website Settings  | Activar configuração      | PATCH      | `/api/admin/website-settings/{websiteSetting}/toggle`                                                          | `website.toggle`                                                  |
+| Utilizadores      | Listar/consultar          | GET        | `/api/admin/users`, `/api/admin/users/{user}`                                                                  | `users.view`                                                      |
+| Utilizadores      | Criar                     | POST       | `/api/admin/users`                                                                                             | `users.create`                                                    |
+| Utilizadores      | Actualizar                | PUT/PATCH  | `/api/admin/users/{user}`                                                                                      | `users.update`                                                    |
+| Utilizadores      | Eliminar                  | DELETE     | `/api/admin/users/{user}`                                                                                      | `users.delete`                                                    |
+| Utilizadores      | Activar/desactivar        | PATCH      | `/api/admin/users/{user}/toggle`                                                                               | `users.toggle`                                                    |
 | Horários          | Listar                    | GET        | `/api/admin/business-hours`                                                                                    | `business-hours.view`                                             |
 | Horários          | Consultar individualmente | —          | —                                                                                                              | Não existe `show`                                                 |
 | Horários          | Criar                     | POST       | `/api/admin/business-hours`                                                                                    | Rota registada, método `store` inexistente                        |
@@ -309,7 +327,7 @@ O Resource público de configurações contém `id,name,description,logo,phone,e
 | Cargos/permissões | Atribuir/remover          | PUT/DELETE | URLs sob `/api/admin/users/...` e `/api/admin/roles/...` da secção 2.6                                         | `can:admin` + `roles.assign/remove` e `permissions.assign/remove` |
 | Conteúdo público  | Consultar                 | GET        | `/api/public/pages`, `/api/public/pages/{slug}`, `/api/public/website-settings`, `/api/public/social-links`    | Público                                                           |
 
-Não há endpoints de CRUD para pratos, reservas, utilizadores, uploads genéricos ou horários públicos, apesar de existirem alguns Requests, Models, Services ou Policies relacionados.
+Não há endpoints de CRUD para pratos, reservas, uploads genéricos ou horários públicos, apesar de existirem alguns Requests, Models, Services ou Policies relacionados.
 
 ## 4. Contratos de dados
 
@@ -360,24 +378,28 @@ Não há endpoints de CRUD para pratos, reservas, utilizadores, uploads genéric
 | Direcção                               | Campos                                                                                                                                                                                                       |
 | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Entrada de criação prevista no Request | `day_of_week` inteiro 1–7 único; `opens_at` e `closes_at` opcionais nullable `HH:mm`, mas dependentes um do outro; encerramento depois da abertura. A rota correspondente não funciona por falta de `store`. |
-| Entrada de actualização                | Mesmos campos opcionais, `day_of_week` único exceptuando o registo. O tratamento parcial do serviço pode falhar; ver inconsistências.                                                                        |
+| Entrada de actualização                | Mesmos campos opcionais, `day_of_week` único exceptuando o registo. O tratamento de alguns payloads parciais pode falhar; ver itens de atenção.                                                              |
 | Saída                                  | `id`, `day_of_week` como nome português, `opens_at`/`closes_at` em `HH:mm:ss` ou null, `created_by`, `updated_by`, timestamps.                                                                               |
 | Gerado/não editável                    | ID, auditoria, timestamps. Não existe endpoint `show`, `store` funcional ou `destroy` funcional.                                                                                                             |
 
 ### Cargos, permissões e utilizadores
 
-| Direcção             | Campos                                                                                                                |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| Cargos               | Lista `{id:int,name:string}`; detalhe inclui `permissions:[{id:int,name:string}]`.                                    |
-| Permissões           | Lista `{id:int,name:string}`.                                                                                         |
-| Permissões efectivas | `{direct:[{id,name}], inherited:[{id,name,role}], effective:[name,...]}`.                                             |
-| Entrada              | IDs de utilizador/cargo/permissão no path; atribuições não aceitam body.                                              |
-| Gerado/não editável  | IDs e auditorias do serviço. Não existe Resource geral de utilizador na API.                                          |
-| Relações             | Utilizador-cargo e utilizador-permissão directa; cargo-permissão. As permissões efectivas juntam directas e herdadas. |
+| Direcção             | Campos                                                                                                                             |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Cargos               | Lista `{id:int,name:string}`; detalhe inclui `permissions:[{id:int,name:string}]`.                                                 |
+| Permissões           | Lista `{id:int,name:string}`.                                                                                                      |
+| Permissões efectivas | `{direct:[{id,name}], inherited:[{id,name,role}], effective:[name,...]}`.                                                          |
+| Entrada              | IDs de utilizador/cargo/permissão no path; atribuições não aceitam body.                                                           |
+| Gerado/não editável  | IDs, `created_at` e dados não incluídos no Resource. A administração usa `UserResource`; a rota pública de utilizadores não o usa. |
+| Relações             | Utilizador-cargo e utilizador-permissão directa; cargo-permissão. As permissões efectivas juntam directas e herdadas.              |
+
+O `UserResource` administrativo devolve `id`, `name`, `email`, `status`, `created_at` e `roles` (lista de nomes). Na criação, `name` é string até 255 caracteres, `email` é obrigatório, lowercase, válido, até 255 e único, `password` tem de ser confirmado e cumprir `Password::defaults()`, e `role` é opcional e deve corresponder a um cargo existente. Não enviar `status` na criação: a coluna usa default `false`. Na actualização, `name` e `email` são opcionais; o email mantém as regras de formato e unicidade, ignorando o utilizador actual. O status é alterado exclusivamente pelo endpoint toggle. A migração define `status` nullable com default `false`; o toggle interpreta `null` como `false` antes de inverter.
+
+Apesar da validação de `role` na criação, a chamada actual ao service de atribuição não corresponde à sua assinatura (que espera modelos `User` e `Role`, não o valor textual do campo). Como o utilizador é criado antes dessa chamada, a falha pode deixar o registo criado. Não depender da atribuição de cargo em `POST /api/admin/users` até esse fluxo ser corrigido; criar sem `role` e usar a rota própria `PUT /api/admin/users/{user}/roles/{role}`.
 
 ## 5. Permissões e autorização
 
-Foram encontradas 25 permissões no `RolePermissionSeeder`. A disponibilidade na base de dados em execução depende dos seeds executados; `DatabaseSeeder` chama `RolePermissionSeeder`, mas deixa outros seeders comentados.
+Foram encontradas 30 permissões no `RolePermissionSeeder`. A disponibilidade na base de dados em execução depende dos seeds executados; `DatabaseSeeder` chama `RolePermissionSeeder`, mas deixa outros seeders comentados.
 
 | Permissão               | Recurso/operação                      | Endpoint(s)                                                                                                          |
 | ----------------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
@@ -400,6 +422,11 @@ Foram encontradas 25 permissões no `RolePermissionSeeder`. A disponibilidade na
 | `social-links.toggle`   | Activar/desactivar ligação social     | `PATCH /api/admin/social-links/{socialLink}/toggle` (semeada, mas não verificada no controller)                      |
 | `business-hours.view`   | Listar horários                       | `GET /api/admin/business-hours`                                                                                      |
 | `business-hours.update` | Actualizar horário                    | `PUT/PATCH /api/admin/business-hours/{business_hour}`                                                                |
+| `users.view`            | Listar/consultar utilizadores         | `GET /api/admin/users`, `GET /api/admin/users/{user}`                                                                |
+| `users.create`          | Criar utilizador                      | `POST /api/admin/users`                                                                                              |
+| `users.update`          | Actualizar utilizador                 | `PUT/PATCH /api/admin/users/{user}`                                                                                  |
+| `users.delete`          | Eliminar utilizador                   | `DELETE /api/admin/users/{user}`                                                                                     |
+| `users.toggle`          | Activar/desactivar utilizador         | `PATCH /api/admin/users/{user}/toggle`                                                                               |
 | `roles.view`            | Consultar cargos                      | `GET /api/admin/roles`, `GET /api/admin/roles/{role}`                                                                |
 | `roles.assign`          | Atribuir cargo a utilizador           | `PUT /api/admin/users/{user}/roles/{role}`                                                                           |
 | `roles.remove`          | Remover cargo de utilizador           | `DELETE /api/admin/users/{user}/roles/{role}`                                                                        |
@@ -416,7 +443,7 @@ Regras adicionais:
 - Concessão directa é limitada a permissões `website.*`. Cargos diferentes de Administrador/Super Administrador têm restrições de atribuição a permissões não-web; há verificações extra do serviço para preservar cargos privilegiados.
 - Rotas `/api/public/*` não têm autorização explícita. `GET /api/public/users` expõe utilizadores, cargos e permissões sem autenticação.
 - Social links: `view` verifica permissão; mutações dependem apenas de autenticação, embora existam policies e permissões seedadas.
-- Form Requests têm `authorize(): true`; autorização de negócio é feita nos controllers/policies, não pelo Request.
+- Form Requests validam a forma e os valores da entrada HTTP; services podem aplicar validações adicionais de domínio e invariantes. Diferenças entre essas camadas não são, por si só, inconsistências. A autorização é feita nos controllers/policies, não pelo `authorize()` dos Requests.
 
 ## 6. Guia de implementação do frontend
 
@@ -458,7 +485,27 @@ Regras adicionais:
 - Página de permissões: lista de nomes; detalhe de utilizador com separação directa/herdada/efectiva.
 - Controlos de atribuição usam acções sem formulário: IDs vão no path, body vazio. Confirmação antes de remover cargo/permissão e feedback para regras de cargo privilegiado.
 - A interface de atribuição directa deve limitar escolhas a `website.*`; cargos não privilegiados não devem receber permissões fora do âmbito web.
-- Não há listagem administrativa de utilizadores nem criação/edição de cargos/permissões. A API também não expõe o utilizador autenticado ou as permissões efectivas desse utilizador por rota dedicada; não deduzir autorização de UI a partir de `/api/public/users`.
+- Não há criação/edição de cargos ou permissões, nem endpoint dedicado para obter o utilizador autenticado e as suas permissões efectivas. Não deduzir autorização de UI a partir de `/api/public/users`.
+
+### Administração de utilizadores
+
+- Listar e consultar utilizadores através de `GET /api/admin/users` e `GET /api/admin/users/{user}`; a listagem aceita `name` como filtro opcional e não é paginada.
+- Criar utilizadores com `name`, `email`, `password`, `password_confirmation` e, opcionalmente, `role`. A resposta contém `id`, `name`, `email`, `status`, `created_at` e `roles`.
+- Editar `name` e/ou `email` por `PUT/PATCH /api/admin/users/{user}`. Não enviar `status` nessa operação: activar/desactivar é uma acção separada.
+- Usar `PATCH /api/admin/users/{user}/toggle` sem body para inverter o status; actualizar o switch com o `data.status` devolvido. Tratar 403 como falta de permissão quando recebido; falhas internas podem chegar como 500.
+- O toggle altera o campo persistido, mas a autenticação actual não verifica `status`; não apresentar esta acção como revogação efectiva de sessões ou bloqueio de login.
+- Proteger os controlos segundo `users.view/create/update/delete/toggle`. A exclusão do papel `Super Administrador` é recusada com 403; não apresentar a exclusão como bem-sucedida nesse caso.
+
+Exemplo de alternância, usando a função `apiJson` definida abaixo:
+
+```js
+const updatedUser = await apiJson(`/admin/users/${user.id}/toggle`, {
+    method: "PATCH",
+    xsrfToken: readCookie("XSRF-TOKEN"),
+});
+
+setUser((current) => ({ ...current, status: updatedUser.status }));
+```
 
 ### Estados comuns de interface
 
@@ -599,12 +646,14 @@ const response = await fetch(
 
 Não há upload genérico separado. Até se confirmar o armazenamento no serviço, o frontend não deve assumir que o ficheiro será persistido ou que `logo` de resposta é URL acessível.
 
-## 8. Inconsistências e itens que requerem atenção
+## 8. Comportamentos observáveis e itens que requerem atenção
+
+As validações de Form Request e de service pertencem a camadas diferentes: o Request valida o payload HTTP e o service protege regras/invariantes do domínio. A existência de regras adicionais ou diferentes no service não é, isoladamente, uma inconsistência. Os itens abaixo registam apenas comportamentos observáveis com impacto no contrato ou no consumo pelo frontend.
 
 1. **Rota pública de utilizadores expõe dados:** `/api/public/users` não tem autenticação nem Resource. Devolve os modelos e relações `roles`/`permissions`; campos não ocultados pelo modelo podem incluir UUID, nome, email e `email_verified_at`. Não consumir como API de frontend e rever a exposição.
 2. **Rotas resource sem método implementado:** `POST` e `DELETE /api/admin/business-hours`, `GET /api/admin/social-links/create`, `GET /api/admin/social-links/{social_link}`, `GET /api/admin/social-links/{social_link}/edit`, `GET /api/admin/website-settings/create` e `GET /api/admin/website-settings/{website_setting}/edit` aparecem no route:list, mas o método indicado não existe no controller. O total é 7 rotas registadas sem operação funcional confirmada.
 3. **Autorização incompleta em social links:** mutações e toggle não chamam `checkPermission`, apesar das policies/permissões existirem. A listagem chama `social-links.view`; o resto requer apenas sessão.
-4. **Actualização de Business Hour não é segura para payload parcial:** o Request admite omitir horários, mas o serviço processa `opens_at`/`closes_at` como se estivessem presentes e pode chamar `format()` sobre valor null. Além disso, a saída representa dia como nome enquanto a entrada usa inteiro. Não há contrato funcional seguro de update parcial confirmado.
+4. **Actualização de Business Hour pode falhar para payload parcial:** embora o Request aceite campos opcionais, o service precisa dos valores de abertura e fecho para montar a actualização; enviar apenas `day_of_week` pode deixar chaves ausentes, e horas persistidas nulas podem provocar erro ao formatar. Isto é uma limitação concreta de execução, não uma inconsistência por haver validações em duas camadas. Além disso, a saída representa dia como nome enquanto a entrada usa inteiro.
 5. **Upload de logo não comprovado:** Requests validam `logo`, mas o campo persistido do Resource/Model é `logo_path`; não foi encontrada conversão/armazenamento de UploadedFile no serviço. O logo pode não ser persistido.
 6. **Status de erro inconsistente:** vários controllers capturam `Exception` e retornam 500, incluindo erros de permissão originalmente 403, regras de atribuição/remover cargo e falhas de update. O cliente deve mostrar erro genérico para 500 e não o tratar como erro de campo.
 7. **Relação página/secção:** update/toggle abortam com 404 antes do `try` para IDs de secção não pertencentes à página; o `show` faz validação dentro do serviço e o controller pode converter o erro em 500.
@@ -612,15 +661,17 @@ Não há upload genérico separado. Até se confirmar o armazenamento no serviç
 9. **Resource de Website Setting e status 204:** a resposta de eliminação foi codificada com envelope JSON e status 204, mas clientes HTTP normalmente não recebem corpo com esse status.
 10. **Autenticação por token ausente:** Sanctum está configurado, mas não existe endpoint de emissão de token na aplicação. O contrato implementado para browser é sessão stateful.
 11. **Verificação de email não confirmada:** controllers e rotas existem, mas `User` não implementa `MustVerifyEmail` nem o contrato de verificação foi confirmado. Login não verifica estado de email.
-12. **Seeders:** `RolePermissionSeeder` contém as 25 permissões, mas `DatabaseSeeder` deixa outros seeders comentados. Um `PermissionSeeder` separado contém nomenclatura diferente e não é chamado por `DatabaseSeeder`; estado real depende do histórico da base.
-13. **Funcionalidades sem rotas:** pratos, reservas, gestão completa de utilizadores, criação de páginas/secções, CRUD real de horários, horários públicos, emissão de tokens Sanctum, upload com persistência não têm endpoint funcional confirmado. Requests, Models, Policies ou Services isolados não são contrato API.
-14. Não foi encontrado contrato Swagger/OpenAPI ou documentação API existente que permita comparar documentação anterior; os pontos acima são inconsistências entre rotas, Requests, Resources, Policies e Services observados.
+12. **Seeders:** `RolePermissionSeeder` contém 30 permissões, incluindo `users.toggle`, mas `DatabaseSeeder` deixa outros seeders comentados. Um `PermissionSeeder` separado contém nomenclatura diferente e não é chamado por `DatabaseSeeder`; estado real depende dos seeds aplicados à base.
+13. **Funcionalidades sem rotas:** pratos, reservas, criação de páginas/secções, CRUD completo de horários, horários públicos, emissão de tokens Sanctum e upload com persistência não têm endpoint funcional confirmado. Requests, Models, Policies ou Services isolados não são contrato API.
+14. **Atribuição de cargo durante criação de utilizador:** `POST /api/admin/users` valida `role`, mas o controller não passa os modelos esperados pelo service; além disso, o utilizador é criado antes da tentativa. Não enviar `role` nesse endpoint até a integração ser corrigida; atribuir depois pela rota específica de cargos.
+15. Não foi encontrado contrato Swagger/OpenAPI para comparação; os itens acima descrevem comportamentos e limitações observáveis nos controllers, Requests, Resources, Policies e Services, sem classificar diferenças de camada como inconsistências automaticamente.
 
 ## 9. Resumo da análise
 
-1. **Rotas analisadas:** 45 rotas com prefixo `/api` confirmadas por `php artisan route:list --path=api -v`; o `route:list` geral mostrou 57 rotas registadas no total.
-2. **Domínios funcionais:** 8: autenticação/sessão; páginas; secções; configurações do website; ligações sociais; horários; cargos/permissões; leitura pública.
-3. **Permissões encontradas:** 25 nomes no `RolePermissionSeeder`.
+1. **Rotas analisadas:** 49 rotas com prefixo `/api` confirmadas por `php artisan route:list --path=api`; 44 são administrativas e 5 públicas.
+2. **Domínios funcionais:** 9: autenticação/sessão; páginas; secções; configurações do website; ligações sociais; horários; gestão de utilizadores; cargos/permissões; leitura pública.
+3. **Permissões encontradas:** 30 nomes no `RolePermissionSeeder`, incluindo `users.toggle`.
 4. **Endpoints que necessitam de atenção:** `GET /api/public/users` (dados sem autenticação); mutações/toggle de social links (permissões não aplicadas); sete rotas resource sem método controller; update de business hours (risco com payload parcial); rotas administrativas que convertem autorização/regras para 500; upload de logo sem persistência comprovada.
-5. **Inconsistências:** permissões sociais declaradas mas não usadas nas mutações; Requests e controllers em falta em rotas resource; formatos entrada/saída diferentes para `day_of_week`; regras de atualização parcial incompatíveis com o serviço de horários; campo `logo` validado versus `logo_path` persistido; erros 403/404 convertidos inconsistentes; unicidade de URL social diferente entre criação e actualização; status 204 com payload escrito.
-6. **Funcionalidades sem suporte API confirmado:** criação/eliminação de horários; detalhe/create/edit em rotas resource mencionadas; criação/eliminação de páginas e secções; endpoints públicos de horários, pratos e reservas; CRUD/listagem administrativa de utilizadores; criação de cargos/permissões; emissão de tokens Sanctum; upload de logo persistente.
+5. **Contratos implementados:** gestão administrativa de utilizadores com listagem, criação, consulta, actualização, exclusão protegida do Super Administrador e toggle de status por `PATCH /api/admin/users/{user}/toggle`.
+6. **Comportamentos que requerem atenção:** permissões sociais declaradas mas não usadas nas mutações; métodos ausentes em algumas rotas resource; formatos de entrada/saída distintos para `day_of_week`; payload parcial de horários pode falhar no service; campo `logo` validado sem persistência comprovada; conversões de erros 403/404; unicidade de URL social no update não confirmada; resposta 204 com payload configurado; atribuição de `role` na criação não está integrada correctamente; `users.status` ainda não é aplicado pela autenticação.
+7. **Funcionalidades sem suporte API confirmado:** criação/eliminação de horários; detalhe/create/edit em rotas resource mencionadas; criação/eliminação de páginas e secções; endpoints públicos de horários, pratos e reservas; criação de cargos/permissões; emissão de tokens Sanctum; upload de logo persistente.

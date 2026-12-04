@@ -9,7 +9,7 @@ class RegistrationTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_new_users_can_register(): void
+    public function test_new_users_can_register_without_authentication_when_inactive(): void
     {
         $response = $this->post('/register', [
             'name' => 'Test User',
@@ -18,7 +18,11 @@ class RegistrationTest extends TestCase
             'password_confirmation' => 'password',
         ]);
 
-        $this->assertAuthenticated();
+        $this->assertGuest();
+        $this->assertDatabaseHas('users', [
+            'email' => 'test@example.com',
+            'status' => false,
+        ]);
         $response->assertNoContent();
     }
 }

@@ -40,6 +40,11 @@ class RolePermissionSeeder extends Seeder
             'permissions.view',
             'permissions.assign',
             'permissions.remove',
+            'users.view',
+            'users.create',
+            'users.update',
+            'users.delete',
+            'users.toggle',
         ];
 
         foreach ($permissionNames as $permissionName) {
@@ -61,7 +66,7 @@ class RolePermissionSeeder extends Seeder
                 ->orWhere('name', 'like', 'sections.%')
                 ->orWhere('name', 'like', 'social-links.%')
                 ->orWhere('name', 'like', 'business-hours.%')
-                ->orWhereIn('name', ['roles.view', 'roles.assign', 'roles.remove', 'permissions.view', 'permissions.assign', 'permissions.remove']))
+                ->orWhereIn('name', ['roles.view', 'roles.assign', 'roles.remove', 'permissions.view', 'permissions.assign', 'permissions.remove', 'users.view', 'users.create', 'users.update', 'users.delete', 'users.toggle']))
             ->get());
 
         $managerPermissions = Permission::query()
