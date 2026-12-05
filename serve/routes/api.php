@@ -1,21 +1,21 @@
 <?php
 
-use App\Http\Controllers\BusinessHourController;
-use App\Http\Controllers\PageController;
-use App\Http\Controllers\PageSectionController;
-use App\Http\Controllers\PermissionController;
-use App\Http\Controllers\PublicPageController;
-use App\Http\Controllers\PublicSocialLinkController;
-use App\Http\Controllers\PublicWebsiteSettingController;
-use App\Http\Controllers\RoleController;
-use App\Http\Controllers\SocialLinkController;
-use App\Http\Controllers\TogglePageSectionStatusController;
-use App\Http\Controllers\TogglePageStatusController;
-use App\Http\Controllers\ToggleSocialLinkStatusController;
-use App\Http\Controllers\ToggleUserStatusController;
-use App\Http\Controllers\ToggleWebsiteSettingStatusController;
+use App\Http\Controllers\BusinessHours\BusinessHourController;
+use App\Http\Controllers\Pages\PageController;
+use App\Http\Controllers\Pages\PublicPageController;
+use App\Http\Controllers\Pages\SectionPage\PageSectionController;
+use App\Http\Controllers\Pages\SectionPage\TogglePageSectionStatusController;
+use App\Http\Controllers\Pages\TogglePageStatusController;
+use App\Http\Controllers\Permissions\PermissionController;
+use App\Http\Controllers\Permissions\RoleController;
+use App\Http\Controllers\SocialLinks\PublicSocialLinkController;
+use App\Http\Controllers\SocialLinks\SocialLinkController;
+use App\Http\Controllers\SocialLinks\ToggleSocialLinkStatusController;
+use App\Http\Controllers\Users\ToggleUserStatusController;
 use App\Http\Controllers\Users\UserController;
-use App\Http\Controllers\WebsiteSettingController;
+use App\Http\Controllers\WebsiteSettings\PublicWebsiteSettingController;
+use App\Http\Controllers\WebsiteSettings\ToggleWebsiteSettingStatusController;
+use App\Http\Controllers\WebsiteSettings\WebsiteSettingController;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 

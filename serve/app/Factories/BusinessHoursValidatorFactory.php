@@ -2,12 +2,12 @@
 
 namespace App\Factories;
 
-use App\Services\BusinessHoursValidator;
+use App\Services\BusinessHours\BusinessHoursValidator;
 
 class BusinessHoursValidatorFactory
 {
     public static function create()
     {
-        return new BusinessHoursValidator();
+        return new BusinessHoursValidator;
     }
 }

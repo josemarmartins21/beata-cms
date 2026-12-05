@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Policies\BusinessHourPolicy;
+use App\Policies\BusinessHours\BusinessHourPolicy;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;

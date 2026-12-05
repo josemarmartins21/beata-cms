@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\Users;
 
 use App\Http\Controllers\Controller;
-use App\Http\Resources\Admin\UserResource;
+use App\Http\Resources\Admin\Users\UserResource;
 use App\Models\User;
-use App\Services\Contracts\RolePermissionInterface;
-use App\Services\Contracts\UserInterface;
+use App\Services\Permissions\Contracts\RolePermissionInterface;
+use App\Services\Users\Contracts\UserInterface;
 use App\Traits\HttpResponse;
 use App\Traits\PermissionChecker;
 use Exception;
