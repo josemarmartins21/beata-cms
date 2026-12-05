@@ -25,7 +25,7 @@ class PublicSocialLinkController extends Controller
                 $this->socialLinkService->publicIndex()
             ));
         } catch (Exception $exception) {
-            return $this->error($exception->getMessage(), 500);
+            return $this->errorFromException($exception);
         }
     }
 }

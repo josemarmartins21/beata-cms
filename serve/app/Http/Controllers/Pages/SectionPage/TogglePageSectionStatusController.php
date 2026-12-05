@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Pages\SectionPage;
 
-use App\Exceptions\InvalidStatusForDeactivationOfLastPageSectionException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Pages\SectionPages\UpdatePageSectionVisibilityRequest;
 use App\Http\Resources\Admin\Pages\SectionPages\PageSectionResource;
@@ -23,8 +22,6 @@ class TogglePageSectionStatusController extends Controller
 
     public function __invoke(UpdatePageSectionVisibilityRequest $request, Page $page, PageSection $section)
     {
-        abort_unless($section->page_id === $page->id, 404);
-
         try {
             $this->checkPermission('changeStatus', PageSection::class);
 
@@ -40,10 +37,8 @@ class TogglePageSectionStatusController extends Controller
 
             return $this->success(new PageSectionResource($updatedSection), $message);
 
-        } catch (InvalidStatusForDeactivationOfLastPageSectionException $exception) {
-            return $this->error($exception->getMessage(), 422);
-        } catch (Exception $exception) {
-            return $this->error($exception->getMessage(), 500);
+        } catch (Exception $e) {
+            return $this->errorFromException($e);
         }
     }
 }

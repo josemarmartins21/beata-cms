@@ -5,6 +5,8 @@ namespace App\Services\WebsiteSettings;
 use App\Enums\CurrencyEnum;
 use App\Exceptions\InvalidCurrencyException;
 use App\Exceptions\InvalidStatusForExclusionOfWebsiteSettingException;
+use App\Exceptions\ResourceNotFoundException;
+use App\Exceptions\ServiceException;
 use App\Models\WebsiteSetting;
 use App\Services\WebsiteSettings\Contracts\WebsiteSettingInterface;
 use Illuminate\Database\Eloquent\Collection;
@@ -25,7 +27,7 @@ class WebsiteSettingService implements WebsiteSettingInterface
                 'message' => $th->getMessage(),
             ]);
 
-            throw new \Exception('Erro ao recuperar configurações do site. Por favor, tente novamente');
+            throw new ServiceException('Erro ao recuperar configurações do site. Por favor, tente novamente');
         }
     }
 
@@ -57,7 +59,7 @@ class WebsiteSettingService implements WebsiteSettingInterface
                 'message' => $th->getMessage(),
             ]);
 
-            throw new \Exception('Erro ao criar configuração do site. Por favor, tente novamente');
+            throw new ServiceException('Erro ao criar configuração do site. Por favor, tente novamente');
         }
     }
 
@@ -72,7 +74,7 @@ class WebsiteSettingService implements WebsiteSettingInterface
                 'message' => $th->getMessage(),
             ]);
 
-            throw new \Exception('Erro ao recuperar configuração do site. Por favor, tente novamente');
+            throw new ServiceException('Erro ao recuperar configuração do site. Por favor, tente novamente');
         }
     }
 
@@ -90,7 +92,7 @@ class WebsiteSettingService implements WebsiteSettingInterface
                 'message' => $th->getMessage(),
             ]);
 
-            throw new \Exception('Erro ao atualizar configuração do site. Por favor, tente novamente');
+            throw new ServiceException('Erro ao atualizar configuração do site. Por favor, tente novamente');
         }
 
     }
@@ -113,7 +115,7 @@ class WebsiteSettingService implements WebsiteSettingInterface
                 'message' => $th->getMessage(),
             ]);
 
-            throw new \Exception('Erro ao deletar configuração do site. Por favor, tente novamente');
+            throw new ServiceException('Erro ao deletar configuração do site. Por favor, tente novamente');
         }
     }
 
@@ -129,7 +131,7 @@ class WebsiteSettingService implements WebsiteSettingInterface
                 $targetSetting = $settings->firstWhere('id', $websiteSetting->id);
 
                 if ($targetSetting === null) {
-                    throw new \RuntimeException('A configuração do site não foi encontrada.');
+                    throw new ResourceNotFoundException('A configuração do site não foi encontrada.');
                 }
 
                 foreach ($settings as $setting) {
@@ -144,12 +146,14 @@ class WebsiteSettingService implements WebsiteSettingInterface
 
                 return $targetSetting->refresh();
             });
+        } catch (ResourceNotFoundException $exception) {
+            throw $exception;
         } catch (\Throwable $th) {
             Log::error('WebsiteSettingService - active method failed', [
                 'message' => $th->getMessage(),
             ]);
 
-            throw new \Exception('Erro ao activar configuração do site. Por favor, tente novamente', previous: $th);
+            throw new ServiceException('Erro ao activar configuração do site. Por favor, tente novamente', 500, $th);
         }
     }
 
@@ -168,7 +172,7 @@ class WebsiteSettingService implements WebsiteSettingInterface
                 'trace' => $exception->getTraceAsString(),
             ]);
 
-            throw new \Exception('Erro ao recuperar as configurações do site. Por favor, tente novamente.', previous: $exception);
+            throw new ServiceException('Erro ao recuperar as configurações do site. Por favor, tente novamente.', 500, $exception);
         }
     }
 }

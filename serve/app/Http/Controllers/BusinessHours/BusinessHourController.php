@@ -35,9 +35,9 @@ class BusinessHourController extends Controller
                 'Horários de funcionamento recuperados com sucesso.'
             );
         } catch (InvalidBusinessHoursException $exception) {
-            return $this->error($exception->getMessage(), 422);
+            return $this->errorFromException($exception);
         } catch (Exception $exception) {
-            return $this->error($exception->getMessage(), 500);
+            return $this->errorFromException($exception);
         }
     }
 
@@ -54,8 +54,8 @@ class BusinessHourController extends Controller
 
             return $this->success($businessHour->toResource(BusinessHourResource::class), 'Actualização de horário de funcionamento bem sucedida!');
 
-        } catch (Exception $exception) {
-            return $this->error($exception->getMessage(), 500);
+        } catch (Exception $e) {
+            return $this->errorFromException($e);
         }
     }
 }

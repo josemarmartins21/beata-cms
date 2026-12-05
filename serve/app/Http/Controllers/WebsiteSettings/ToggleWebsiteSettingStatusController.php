@@ -30,7 +30,7 @@ class ToggleWebsiteSettingStatusController extends Controller
                 'Configuração do site activada com sucesso.'
             );
         } catch (Exception $exception) {
-            return $this->error($exception->getMessage(), 500);
+            return $this->errorFromException($exception);
         }
     }
 }

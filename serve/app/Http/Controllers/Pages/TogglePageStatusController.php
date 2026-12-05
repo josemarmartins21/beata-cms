@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Pages;
 
-use App\Exceptions\InvalidStatusForDeactivationOfLastPageException;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Admin\Pages\PageResource;
 use App\Models\Page;
@@ -29,10 +28,8 @@ class TogglePageStatusController extends Controller
                 : 'Página desactivada com sucesso.';
 
             return $this->success(new PageResource($updatedPage), $message);
-        } catch (InvalidStatusForDeactivationOfLastPageException $exception) {
-            return $this->error($exception->getMessage(), 422);
         } catch (Exception $exception) {
-            return $this->error($exception->getMessage(), 500);
+            return $this->errorFromException($exception);
         }
     }
 }

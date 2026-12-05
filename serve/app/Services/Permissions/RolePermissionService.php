@@ -2,7 +2,6 @@
 
 namespace App\Services\Permissions;
 
-
 use App\Exceptions\ForbiddenPrivilegeException;
 use App\Exceptions\InvalidPermissionAssignmentException;
 use App\Exceptions\InvalidRoleAssignmentException;
@@ -11,6 +10,7 @@ use App\Models\PermissionAudit;
 use App\Models\User;
 use App\Services\Permissions\Contracts\RolePermissionInterface;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Spatie\Permission\Models\Permission;
@@ -46,7 +46,7 @@ class RolePermissionService implements RolePermissionInterface
                 'trace' => $exception->getTraceAsString(),
             ]);
 
-            throw new \Exception('Não foi possível consultar o cargo. Tente novamente.', previous: $exception);
+            throw new \Exception('Não foi possível consultar o cargo. Tente novamente.');
         }
     }
 
@@ -65,11 +65,11 @@ class RolePermissionService implements RolePermissionInterface
         $this->assertCanManageRoles($actor);
 
         if ($role->name === self::SUPER_ADMIN) {
-            throw new \Exception('Não é possível modificar o cargo de Super Administrador.');
+            throw new ForbiddenPrivilegeException;
         }
 
         if ($role->name === self::ADMIN && ! $actor->hasRole(self::SUPER_ADMIN)) {
-            throw new \Exception('Apenas o Super Administrador pode atribuir o cargo de Administrador.');
+            throw new ForbiddenPrivilegeException;
         }
 
         try {
@@ -87,14 +87,13 @@ class RolePermissionService implements RolePermissionInterface
                 $this->audit($actor, 'user', (string) $target->id, 'role_assigned', 'role', (string) $role->id, $before, $after);
             });
         } catch (ForbiddenPrivilegeException|RolePermissionConflictException|InvalidRoleAssignmentException $exception) {
-            throw new \Exception($exception->getMessage(), previous: $exception);
+            throw new \Exception($exception->getMessage(), $exception->getCode());
         } catch (\Throwable $exception) {
             Log::error('RolePermissionService - assignRole failed', [
                 'message' => $exception->getMessage(),
-                'trace' => $exception->getTraceAsString(),
             ]);
 
-            throw new \Exception('Não foi possível atribuir o cargo ao utilizador. Tente novamente.');
+            throw new \Exception('Não foi possível atribuir o cargo ao utilizador. Tente novamente.', 500);
         }
     }
 
@@ -125,14 +124,13 @@ class RolePermissionService implements RolePermissionInterface
                 $this->audit($actor, 'user', (string) $target->id, 'role_removed', 'role', (string) $role->id, $before, $after);
             });
         } catch (ForbiddenPrivilegeException|RolePermissionConflictException|InvalidRoleAssignmentException $exception) {
-            throw new \Exception($exception->getMessage(), previous: $exception);
+            throw new \Exception($exception->getMessage(), $exception->getCode());
         } catch (\Throwable $exception) {
             Log::error('RolePermissionService - removeRole failed', [
                 'message' => $exception->getMessage(),
-                'trace' => $exception->getTraceAsString(),
             ]);
 
-            throw new \Exception('Não foi possível remover o cargo do utilizador. Tente novamente.', previous: $exception);
+            throw new \Exception('Não foi possível remover o cargo do utilizador. Tente novamente.', 500);
         }
     }
 
@@ -157,14 +155,14 @@ class RolePermissionService implements RolePermissionInterface
                 $this->audit($actor, 'user', (string) $target->id, 'direct_permission_assigned', 'permission', (string) $permission->id, $before, $after);
             });
         } catch (RolePermissionConflictException|InvalidPermissionAssignmentException $exception) {
-            throw new \Exception($exception->getMessage(), previous: $exception);
+            throw new \Exception($exception->getMessage(), $exception->getCode());
         } catch (\Throwable $exception) {
             Log::error('RolePermissionService - assignDirectPermission failed', [
                 'message' => $exception->getMessage(),
                 'trace' => $exception->getTraceAsString(),
             ]);
 
-            throw new \Exception('Não foi possível conceder a permissão directa. Tente novamente.', previous: $exception);
+            throw new \Exception('Não foi possível conceder a permissão directa. Tente novamente.', 500);
         }
     }
 
@@ -185,14 +183,13 @@ class RolePermissionService implements RolePermissionInterface
                 $this->audit($actor, 'user', (string) $target->id, 'direct_permission_removed', 'permission', (string) $permission->id, $before, $after);
             });
         } catch (RolePermissionConflictException|InvalidPermissionAssignmentException $exception) {
-            throw new \Exception($exception->getMessage(), previous: $exception);
+            throw new \Exception($exception->getMessage(), $exception->getCode());
         } catch (\Throwable $exception) {
             Log::error('RolePermissionService - removeDirectPermission failed', [
                 'message' => $exception->getMessage(),
-                'trace' => $exception->getTraceAsString(),
             ]);
 
-            throw new \Exception('Não foi possível remover a permissão directa. Tente novamente.', previous: $exception);
+            throw new \Exception('Não foi possível remover a permissão directa. Tente novamente.');
         }
     }
 
@@ -217,14 +214,14 @@ class RolePermissionService implements RolePermissionInterface
                 $this->audit($actor, 'role', (string) $role->id, 'role_permission_assigned', 'permission', (string) $permission->id, $before, $after);
             });
         } catch (RolePermissionConflictException|InvalidPermissionAssignmentException|ForbiddenPrivilegeException $exception) {
-            throw new \Exception($exception->getMessage(), previous: $exception);
+            throw new \Exception($exception->getMessage(), $exception->getCode());
         } catch (\Throwable $exception) {
             Log::error('RolePermissionService - assignRolePermission failed', [
                 'message' => $exception->getMessage(),
                 'trace' => $exception->getTraceAsString(),
             ]);
 
-            throw new \Exception('Não foi possível atribuir a permissão ao cargo. Tente novamente.', previous: $exception);
+            throw new \Exception('Não foi possível atribuir a permissão ao cargo. Tente novamente.');
         }
     }
 
@@ -245,14 +242,13 @@ class RolePermissionService implements RolePermissionInterface
                 $this->audit($actor, 'role', (string) $role->id, 'role_permission_removed', 'permission', (string) $permission->id, $before, $after);
             });
         } catch (RolePermissionConflictException|InvalidPermissionAssignmentException|ForbiddenPrivilegeException $exception) {
-            throw new \Exception($exception->getMessage(), previous: $exception);
+            throw new \Exception($exception->getMessage(), $exception->getCode());
         } catch (\Throwable $exception) {
             Log::error('RolePermissionService - removeRolePermission failed', [
                 'message' => $exception->getMessage(),
-                'trace' => $exception->getTraceAsString(),
             ]);
 
-            throw new \Exception('Não foi possível remover a permissão do cargo. Tente novamente.', previous: $exception);
+            throw new \Exception('Não foi possível remover a permissão do cargo. Tente novamente.');
         }
     }
 
@@ -289,14 +285,13 @@ class RolePermissionService implements RolePermissionInterface
                 'effective' => $effective,
             ];
         } catch (ForbiddenPrivilegeException $exception) {
-            throw new \Exception($exception->getMessage(), previous: $exception);
+            throw new \Exception($exception->getMessage(), $exception->getCode());
         } catch (\Throwable $exception) {
             Log::error('RolePermissionService - effectivePermissions failed', [
                 'message' => $exception->getMessage(),
-                'trace' => $exception->getTraceAsString(),
             ]);
 
-            throw new \Exception('Não foi possível consultar as permissões efectivas. Tente novamente.', previous: $exception);
+            throw new \Exception('Não foi possível consultar as permissões efectivas. Tente novamente.');
         }
     }
 
@@ -309,26 +304,28 @@ class RolePermissionService implements RolePermissionInterface
                 ->first();
 
             if (! $role) {
-                throw new \Exception('O cargo Administrador não está configurado.');
+                throw new ModelNotFoundException('O cargo Administrador não está configurado.', 404);
             }
 
             $this->assignRole($actor, $target, $role);
         } catch (ForbiddenPrivilegeException|RolePermissionConflictException|InvalidRoleAssignmentException $exception) {
-            throw new \Exception($exception->getMessage(), previous: $exception);
+            throw new \Exception($exception->getMessage(), $exception->getCode());
+        } catch (ModelNotFoundException $exception) {
+            throw new \Exception($exception->getMessage(), $exception->getCode());
         } catch (\Throwable $exception) {
             Log::error('RolePermissionService - promoteToAdministrator failed', [
                 'message' => $exception->getMessage(),
                 'trace' => $exception->getTraceAsString(),
             ]);
 
-            throw new \Exception('Não foi possível promover o utilizador.');
+            throw new \Exception('Não foi possível promover o utilizador.', 500);
         }
     }
 
     private function assertCanManageRoles(User $actor): void
     {
         if (! $actor->hasAnyRole([self::SUPER_ADMIN, self::ADMIN])) {
-            throw new \Exception('Esta operação está reservada ao Super Administrador.');
+            throw new ForbiddenPrivilegeException;
         }
     }
 
@@ -337,11 +334,11 @@ class RolePermissionService implements RolePermissionInterface
         $this->assertCanManageRoles($actor);
 
         if (in_array($role->name, [self::SUPER_ADMIN, self::ADMIN], true) && ! $actor->hasRole(self::SUPER_ADMIN)) {
-            throw new \Exception('Esta operação está reservada ao Super Administrador.');
+            throw new ForbiddenPrivilegeException;
         }
 
         if ($role->name === self::SUPER_ADMIN) {
-            throw new \Exception('Esta operação está reservada ao Super Administrador.');
+            throw new ForbiddenPrivilegeException;
         }
     }
 

@@ -35,7 +35,7 @@ class WebsiteSettingController extends Controller
             );
 
         } catch (Exception $exception) {
-            return $this->error($exception->getMessage(), 500);
+            return $this->errorFromException($exception);
         }
     }
 
@@ -56,7 +56,7 @@ class WebsiteSettingController extends Controller
             );
 
         } catch (Exception $exception) {
-            return $this->error($exception->getMessage(), 500);
+            return $this->errorFromException($exception);
         }
     }
 
@@ -74,7 +74,7 @@ class WebsiteSettingController extends Controller
             );
 
         } catch (Exception $exception) {
-            return $this->error($exception->getMessage(), 500);
+            return $this->errorFromException($exception);
         }
     }
 
@@ -94,7 +94,7 @@ class WebsiteSettingController extends Controller
             );
 
         } catch (Exception $exception) {
-            return $this->error($exception->getMessage(), 500);
+            return $this->errorFromException($exception);
         }
     }
 
@@ -115,7 +115,7 @@ class WebsiteSettingController extends Controller
             );
 
         } catch (Exception $exception) {
-            return $this->error($exception->getMessage(), 500);
+            return $this->errorFromException($exception);
         }
     }
 }

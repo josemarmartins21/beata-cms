@@ -26,7 +26,7 @@ class PermissionController extends Controller
 
             return $this->success(PermissionResource::collection($this->rolePermissionService->permissions()));
         } catch (Exception $exception) {
-            return $this->error($exception->getMessage(), 500);
+            return $this->errorFromException($exception);
         }
     }
 
@@ -39,7 +39,7 @@ class PermissionController extends Controller
 
             return $this->success([], 'Permissão concedida com sucesso.');
         } catch (Exception $exception) {
-            return $this->error($exception->getMessage(), 500);
+            return $this->errorFromException($exception);
         }
     }
 
@@ -52,7 +52,7 @@ class PermissionController extends Controller
 
             return $this->success([], 'Permissão directa removida com sucesso.');
         } catch (Exception $exception) {
-            return $this->error($exception->getMessage(), 500);
+            return $this->errorFromException($exception);
         }
     }
 
@@ -63,7 +63,7 @@ class PermissionController extends Controller
 
             return $this->success($this->rolePermissionService->effectivePermissions($request->user(), $user));
         } catch (Exception $exception) {
-            return $this->error($exception->getMessage(), 500);
+            return $this->errorFromException($exception);
         }
     }
 }

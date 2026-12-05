@@ -29,7 +29,7 @@ class ToggleSocialLinkStatusController extends Controller
                 $message
             );
         } catch (Exception $exception) {
-            return $this->error($exception->getMessage(), 500);
+            return $this->errorFromException($exception);
         }
     }
 }

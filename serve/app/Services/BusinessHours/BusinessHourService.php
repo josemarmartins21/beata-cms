@@ -60,7 +60,7 @@ class BusinessHourService implements BusinessHourInterface
             ]);
 
         } catch (InvalidBusinessHoursException $th) {
-            throw new \Exception($th->getMessage());
+            throw new \Exception($th->getMessage(), 422);
         } catch (\Throwable $th) {
             Log::error('BusinessHourService - update method failed', [
                 'message' => $th->getMessage(),

@@ -28,7 +28,7 @@ class SocialLinkController extends Controller
 
             return $this->success(SocialLinkResource::collection($this->socialLinkService->index()));
         } catch (Exception $exception) {
-            return $this->error($exception->getMessage(), 500);
+            return $this->errorFromException($exception);
         }
     }
 
@@ -42,7 +42,7 @@ class SocialLinkController extends Controller
 
             return $this->success(new SocialLinkResource($socialLink), 'Link de rede social criado com sucesso.', 201);
         } catch (Exception $exception) {
-            return $this->error($exception->getMessage(), 500);
+            return $this->errorFromException($exception);
         }
     }
 
@@ -56,7 +56,7 @@ class SocialLinkController extends Controller
 
             return $this->success(new SocialLinkResource($socialLink), 'Link de rede social actualizado com sucesso.');
         } catch (Exception $exception) {
-            return $this->error($exception->getMessage(), 500);
+            return $this->errorFromException($exception);
         }
     }
 
@@ -70,7 +70,7 @@ class SocialLinkController extends Controller
 
             return $this->success([], 'Link de rede social excluído com sucesso.');
         } catch (Exception $exception) {
-            return $this->error($exception->getMessage(), 500);
+            return $this->errorFromException($exception);
         }
     }
 }

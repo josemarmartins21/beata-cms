@@ -42,7 +42,7 @@ class UserController extends Controller
             return $this->success(UserResource::collection($users));
 
         } catch (\Throwable $th) {
-            return $this->error($th->getMessage(), $th->getCode() === 403 ? 403 : 500);
+            return $this->errorFromException($th);
         }
     }
 
@@ -109,7 +109,7 @@ class UserController extends Controller
                 'Usuário atualizado com sucesso.',
             );
         } catch (Exception $exception) {
-            return $this->error($exception->getMessage(), $exception->getCode() === 403 ? 403 : 500);
+            return $this->errorFromException($exception);
         }
     }
 
@@ -121,11 +121,7 @@ class UserController extends Controller
         try {
             $this->checkPermission('delete', User::class);
 
-            if ($user->hasRole('Super Administrador')) {
-                return $this->error('Não é possível excluir um usuário com o papel de Super Administrador.', 403);
-            }
-
-            $deleted = $user->deleteOrFail();
+            $deleted = $this->userService->delete($user);
 
             return $this->success(
                 ['status' => $deleted],
@@ -133,7 +129,7 @@ class UserController extends Controller
                 204,
             );
         } catch (Exception $exception) {
-            return $this->error($exception->getMessage(), $exception->getCode() === 403 ? 403 : 500);
+            return $this->errorFromException($exception);
         }
     }
 }

@@ -28,7 +28,7 @@ class RoleController extends Controller
 
             return $this->success(RoleResource::collection($this->rolePermissionService->roles()));
         } catch (Exception $exception) {
-            return $this->error($exception->getMessage(), 500);
+            return $this->errorFromException($exception);
         }
     }
 
@@ -39,7 +39,7 @@ class RoleController extends Controller
 
             return $this->success(new RoleDetailResource($this->rolePermissionService->role($role)));
         } catch (Exception $exception) {
-            return $this->error($exception->getMessage(), 500);
+            return $this->errorFromException($exception);
         }
     }
 
@@ -52,7 +52,7 @@ class RoleController extends Controller
 
             return $this->success([], 'Cargo atribuído com sucesso.');
         } catch (Exception $exception) {
-            return $this->error($exception->getMessage(), 500);
+            return $this->errorFromException($exception);
         }
     }
 
@@ -65,7 +65,7 @@ class RoleController extends Controller
 
             return $this->success([], 'Cargo removido com sucesso.');
         } catch (Exception $exception) {
-            return $this->error($exception->getMessage(), 500);
+            return $this->errorFromException($exception);
         }
     }
 
@@ -78,7 +78,7 @@ class RoleController extends Controller
 
             return $this->success([], 'Permissão atribuída ao cargo com sucesso.');
         } catch (Exception $exception) {
-            return $this->error($exception->getMessage(), 500);
+            return $this->errorFromException($exception);
         }
     }
 
@@ -91,7 +91,7 @@ class RoleController extends Controller
 
             return $this->success([], 'Permissão removida do cargo com sucesso.');
         } catch (Exception $exception) {
-            return $this->error($exception->getMessage(), 500);
+            return $this->errorFromException($exception);
         }
     }
 
@@ -102,7 +102,7 @@ class RoleController extends Controller
 
             return $this->success([], 'Utilizador promovido a Administrador com sucesso.');
         } catch (Exception $exception) {
-            return $this->error($exception->getMessage(), 500);
+            return $this->errorFromException($exception);
         }
     }
 }
