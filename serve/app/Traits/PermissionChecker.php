@@ -17,7 +17,7 @@ trait PermissionChecker
         $allowed = Gate::inspect($method, $class)->allowed();
 
         if (! $allowed) {
-            throw new \Exception('Você não tem permissão para realizar esta ação.', 403);
+            throw new ForbiddenPrivilegeException;
         }
     }
 }

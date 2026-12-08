@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Beata CMS — Authorization & Permissions</title>
+    <link rel="stylesheet" href="assets/css/base.css" />
+    <link rel="stylesheet" href="assets/css/layout.css" />
+    <link rel="stylesheet" href="assets/css/components.css" />
+    <link rel="stylesheet" href="assets/css/authorization.css" />
+</head>
+<body>
+    <div id="app"></div>
+    <!--
+        Contexto de autorização (opcional — injectado pelo dashboard hospedeiro antes deste script):
+        <script>
+            window.BEATA_AUTH = {
+                roles: ["Administrador"],
+                permissions: ["users.view", "users.create", "roles.view", "permissions.view"]
+            };
+        </script>
+    -->
+    <script type="module" src="assets/js/app.js"></script>
+</body>
+</html>

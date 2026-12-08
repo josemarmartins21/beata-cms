@@ -28,7 +28,7 @@ class PageController extends Controller
             return $this->success(PageResource::collection($this->pageService->index()));
 
         } catch (Exception $exception) {
-            return $this->error($exception->getMessage(), 500);
+            return $this->errorFromException($exception);
         }
     }
 
@@ -37,9 +37,13 @@ class PageController extends Controller
      */
     public function show(Page $page)
     {
-        $this->checkPermission('view', Page::class);
+        try {
+            $this->checkPermission('view', Page::class);
 
-        return $this->success(new PageResource($this->pageService->show($page)));
+            return $this->success(new PageResource($this->pageService->show($page)));
+        } catch (\Throwable $exception) {
+            return $this->errorFromException($exception);
+        }
     }
 
     /**
@@ -54,7 +58,7 @@ class PageController extends Controller
 
             return $this->success(new PageResource($updatedPage), 'Página actualizada com sucesso.');
         } catch (Exception $exception) {
-            return $this->error($exception->getMessage(), 500);
+            return $this->errorFromException($exception);
         }
     }
 }

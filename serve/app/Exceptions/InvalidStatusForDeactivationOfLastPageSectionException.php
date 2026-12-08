@@ -8,6 +8,6 @@ class InvalidStatusForDeactivationOfLastPageSectionException extends RuntimeExce
 {
     public function __construct()
     {
-        parent::__construct('A última secção activa de uma página publicada não pode ser desactivada.');
+        parent::__construct('A última secção activa de uma página publicada não pode ser desactivada.', 422);
     }
 }

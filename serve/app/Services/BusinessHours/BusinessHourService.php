@@ -39,8 +39,20 @@ class BusinessHourService implements BusinessHourInterface
         try {
 
             if (array_key_exists('opens_at', $data) && array_key_exists('closes_at', $data)) {
-                $this->validateBusinessHours($data['opens_at'], $data['closes_at']);
+                if (is_null($data['opens_at']) AND is_null($data['closes_at'])) {
+                    $businessHour->updateOrFail([
+                        'day_of_week' => array_key_exists('day_of_week', $data) ? $data['day_of_week'] : $businessHour->day_of_week,
+                        'opens_at' => null,
+                        'closes_at' => null,
+                    ]);
 
+                    return;
+                }
+            }
+
+
+            if (array_key_exists('opens_at', $data) && array_key_exists('closes_at', $data)) {
+                $this->validateBusinessHours($data['opens_at'], $data['closes_at']);
             }
 
             if (array_key_exists('opens_at', $data) && ! array_key_exists('closes_at', $data)) {
@@ -60,7 +72,7 @@ class BusinessHourService implements BusinessHourInterface
             ]);
 
         } catch (InvalidBusinessHoursException $th) {
-            throw new \Exception($th->getMessage());
+            throw new \Exception($th->getMessage(), 422);
         } catch (\Throwable $th) {
             Log::error('BusinessHourService - update method failed', [
                 'message' => $th->getMessage(),

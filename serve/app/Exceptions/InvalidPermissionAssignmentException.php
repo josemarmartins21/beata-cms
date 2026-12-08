@@ -8,6 +8,6 @@ class InvalidPermissionAssignmentException extends RuntimeException
 {
     public function __construct(string $message = 'Não foi possível alterar a permissão.')
     {
-        parent::__construct($message);
+        parent::__construct($message, 422);
     }
 }

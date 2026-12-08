@@ -2,6 +2,8 @@
 
 namespace App\Services\SocialLinks;
 
+use App\Exceptions\ResourceNotFoundException;
+use App\Exceptions\ServiceException;
 use App\Models\SocialLink;
 use App\Services\SocialLinks\Contracts\SocialLinkInterface;
 use Illuminate\Database\Eloquent\Collection;
@@ -18,7 +20,7 @@ class SocialLinkService implements SocialLinkInterface
         } catch (\Throwable $exception) {
             Log::error('SocialLinkService - index method failed', ['message' => $exception->getMessage()]);
 
-            throw new \Exception('Erro ao recuperar links de redes sociais. Tente novamente.');
+            throw new ServiceException('Erro ao recuperar links de redes sociais. Tente novamente.', 500, $exception);
         }
     }
 
@@ -36,7 +38,7 @@ class SocialLinkService implements SocialLinkInterface
                 'trace' => $exception->getTraceAsString(),
             ]);
 
-            throw new \Exception('Erro ao recuperar links de redes sociais. Tente novamente.', previous: $exception);
+            throw new ServiceException('Erro ao recuperar links de redes sociais. Tente novamente.', 500, $exception);
         }
     }
 
@@ -48,7 +50,7 @@ class SocialLinkService implements SocialLinkInterface
         } catch (\Throwable $exception) {
             Log::error('SocialLinkService - store method failed', ['message' => $exception->getMessage()]);
 
-            throw new \RuntimeException('Erro ao criar link de rede social. Tente novamente.');
+            throw new ServiceException('Erro ao criar link de rede social. Tente novamente.', 500, $exception);
         }
     }
 
@@ -63,7 +65,7 @@ class SocialLinkService implements SocialLinkInterface
         } catch (\Throwable $exception) {
             Log::error('SocialLinkService - update method failed', ['message' => $exception->getMessage()]);
 
-            throw new \RuntimeException('Erro ao actualizar link de rede social. Tente novamente.');
+            throw new ServiceException('Erro ao actualizar link de rede social. Tente novamente.', 500, $exception);
         }
     }
 
@@ -74,7 +76,7 @@ class SocialLinkService implements SocialLinkInterface
         } catch (\Throwable $exception) {
             Log::error('SocialLinkService - delete method failed', ['message' => $exception->getMessage()]);
 
-            throw new \RuntimeException('Erro ao excluir link de rede social. Tente novamente.');
+            throw new ServiceException('Erro ao excluir link de rede social. Tente novamente.', 500, $exception);
         }
     }
 
@@ -88,7 +90,7 @@ class SocialLinkService implements SocialLinkInterface
                     ->first();
 
                 if ($targetSocialLink === null) {
-                    throw new \RuntimeException('O link de rede social não foi encontrado.');
+                    throw new ResourceNotFoundException('O link de rede social não foi encontrado.');
                 }
 
                 $targetSocialLink->updateOrFail([
@@ -97,12 +99,14 @@ class SocialLinkService implements SocialLinkInterface
 
                 return $targetSocialLink->refresh();
             });
+        } catch (ResourceNotFoundException $exception) {
+            throw $exception;
         } catch (\Throwable $exception) {
             Log::error('SocialLinkService - toggle method failed', [
                 'message' => $exception->getMessage(),
             ]);
 
-            throw new \RuntimeException('Erro ao alternar a visibilidade do link de rede social. Tente novamente.', previous: $exception);
+            throw new ServiceException('Erro ao alternar a visibilidade do link de rede social. Tente novamente.', 500, $exception);
         }
     }
 }

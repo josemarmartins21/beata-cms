@@ -3,6 +3,8 @@
 namespace App\Services\Pages;
 
 use App\Exceptions\InvalidStatusForDeactivationOfLastPageException;
+use App\Exceptions\ResourceNotFoundException;
+use App\Exceptions\ServiceException;
 use App\Models\Page;
 use App\Services\Pages\Contracts\PageInterface;
 use Illuminate\Database\Eloquent\Collection;
@@ -19,7 +21,7 @@ class PageService implements PageInterface
         } catch (\Throwable $exception) {
             Log::error('PageService - index method failed', ['message' => $exception->getMessage()]);
 
-            throw new \RuntimeException('Erro ao recuperar páginas. Tente novamente.');
+            throw new ServiceException('Erro ao recuperar páginas. Tente novamente.', 500, $exception);
         }
     }
 
@@ -31,7 +33,7 @@ class PageService implements PageInterface
         } catch (\Throwable $exception) {
             Log::error('PageService - publicIndex method failed', ['message' => $exception->getMessage()]);
 
-            throw new \RuntimeException('Erro ao recuperar páginas públicas. Tente novamente.');
+            throw new ServiceException('Erro ao recuperar páginas públicas. Tente novamente.', 500, $exception);
         }
     }
 
@@ -42,11 +44,17 @@ class PageService implements PageInterface
 
     public function publicShow(string $slug): Page
     {
-        return Page::query()
+        $page = Page::query()
             ->where('status', true)
             ->where('slug', $slug)
             ->with(['sections' => fn ($query) => $query->where('is_visible', true)->orderBy('position')])
-            ->firstOrFail();
+            ->first();
+
+        if ($page === null) {
+            throw new ResourceNotFoundException('Página não encontrada.');
+        }
+
+        return $page;
     }
 
     /** @param array<string, mixed> $data */
@@ -60,7 +68,7 @@ class PageService implements PageInterface
         } catch (\Throwable $exception) {
             Log::error('PageService - update method failed', ['message' => $exception->getMessage()]);
 
-            throw new \RuntimeException('Erro ao actualizar página. Tente novamente.');
+            throw new ServiceException('Erro ao actualizar página. Tente novamente.', 500, $exception);
         }
     }
 
@@ -72,7 +80,7 @@ class PageService implements PageInterface
                 $targetPage = $pages->firstWhere('id', $page->id);
 
                 if ($targetPage === null) {
-                    throw new \RuntimeException('A página não foi encontrada.');
+                    throw new ResourceNotFoundException('A página não foi encontrada.');
                 }
 
                 if ($targetPage->status && $pages->where('status', true)->count() === 1) {
@@ -83,12 +91,12 @@ class PageService implements PageInterface
 
                 return $targetPage->refresh();
             });
-        } catch (InvalidStatusForDeactivationOfLastPageException $exception) {
+        } catch (InvalidStatusForDeactivationOfLastPageException|ResourceNotFoundException $exception) {
             throw $exception;
         } catch (\Throwable $exception) {
             Log::error('PageService - toggle method failed', ['message' => $exception->getMessage()]);
 
-            throw new \RuntimeException('Erro ao alterar a visibilidade da página. Tente novamente.', previous: $exception);
+            throw new ServiceException('Erro ao alterar a visibilidade da página. Tente novamente.', 500, $exception);
         }
     }
 }

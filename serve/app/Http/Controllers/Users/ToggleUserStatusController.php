@@ -31,7 +31,7 @@ class ToggleUserStatusController extends Controller
                 $message,
             );
         } catch (Exception $exception) {
-            return $this->error($exception->getMessage(), $exception->getCode() === 403 ? 403 : 500);
+            return $this->errorFromException($exception);
         }
     }
 }

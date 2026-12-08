@@ -1,4 +1,4 @@
-<?php 
+<?php
 
 namespace App\Traits;
 
@@ -19,5 +19,16 @@ trait HttpResponse
             'success' => false,
             'message' => $message,
         ], $statusCode);
+    }
+
+    public function errorFromException(?\Throwable $exception, int $defaultStatusCode = 500)
+    {
+        $statusCode = $exception?->getCode() ?: $defaultStatusCode;
+
+        if (! is_int($statusCode) || $statusCode < 400 || $statusCode > 599) {
+            $statusCode = $defaultStatusCode;
+        }
+
+        return $this->error($exception?->getMessage(), $statusCode);
     }
 }

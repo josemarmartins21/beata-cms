@@ -6,8 +6,8 @@ use RuntimeException;
 
 class ForbiddenPrivilegeException extends RuntimeException
 {
-    public function __construct()
+    public function __construct(string $message = 'Você não tem permissão para realizar esta ação.')
     {
-        parent::__construct('Esta operação está reservada ao Super Administrador.');
+        parent::__construct($message, 403);
     }
 }

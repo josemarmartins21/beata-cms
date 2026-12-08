@@ -22,13 +22,9 @@ class PublicWebsiteSettingController extends Controller
         try {
             $websiteSetting = $this->websiteSettingService->publicActive();
 
-            if (! $websiteSetting) {
-                return $this->error('Nenhuma configuração activa encontrada.', 404);
-            }
-
             return $this->success($websiteSetting->toResource(PublicWebsiteSettingResource::class));
         } catch (Exception $exception) {
-            return $this->error($exception->getMessage(), 500);
+            return $this->errorFromException($exception);
         }
     }
 }

@@ -8,6 +8,7 @@ use App\Http\Controllers\Pages\SectionPage\TogglePageSectionStatusController;
 use App\Http\Controllers\Pages\TogglePageStatusController;
 use App\Http\Controllers\Permissions\PermissionController;
 use App\Http\Controllers\Permissions\RoleController;
+use App\Http\Controllers\PublicBusinessHourController;
 use App\Http\Controllers\SocialLinks\PublicSocialLinkController;
 use App\Http\Controllers\SocialLinks\SocialLinkController;
 use App\Http\Controllers\SocialLinks\ToggleSocialLinkStatusController;
@@ -65,6 +66,7 @@ Route::prefix('public')->group(function () {
     Route::get('pages/{slug}', [PublicPageController::class, 'show']);
     Route::get('website-settings', PublicWebsiteSettingController::class);
     Route::get('social-links', PublicSocialLinkController::class);
+    Route::get('business-hours', PublicBusinessHourController::class);
 
     Route::get('users', function () {
         return User::with('roles', 'permissions')->get();
