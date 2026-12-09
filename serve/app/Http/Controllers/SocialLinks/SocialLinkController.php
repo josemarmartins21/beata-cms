@@ -38,6 +38,7 @@ class SocialLinkController extends Controller
     public function store(StoreSocialLinkRequest $request)
     {
         try {
+            $this->checkPermission('create', SocialLink::class);
             $socialLink = $this->socialLinkService->store($request->validated());
 
             return $this->success(new SocialLinkResource($socialLink), 'Link de rede social criado com sucesso.', 201);
@@ -52,6 +53,7 @@ class SocialLinkController extends Controller
     public function update(UpdateSocialLinkRequest $request, SocialLink $socialLink)
     {
         try {
+            $this->checkPermission('update', SocialLink::class);
             $socialLink = $this->socialLinkService->update($request->validated(), $socialLink);
 
             return $this->success(new SocialLinkResource($socialLink), 'Link de rede social actualizado com sucesso.');
@@ -66,6 +68,7 @@ class SocialLinkController extends Controller
     public function destroy(SocialLink $socialLink)
     {
         try {
+            $this->checkPermission('delete', SocialLink::class);
             $this->socialLinkService->delete($socialLink);
 
             return $this->success([], 'Link de rede social excluído com sucesso.');
